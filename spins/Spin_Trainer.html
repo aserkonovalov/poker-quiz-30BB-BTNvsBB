@@ -174,6 +174,7 @@
       <div class="matrix" id="viewMatrix"></div>
       <div class="legend" id="viewLegend"></div>
       <div class="mini" id="viewSummary"></div>
+      <div class="mini" id="viewMnemonic" style="margin-top:10px"></div>
     </details>
   </div>
 
@@ -498,13 +499,15 @@ function updateStats(){
 }
 
 /* ---- Matrix rendering ---- */
-function buildMatrix(container,getAct,colorMap,isNA,highlight){
+function buildMatrix(container,getAct,colorMap,isNA,highlight,tipFn){
   container.innerHTML="";
   for(let r=0;r<13;r++)for(let c=0;c<13;c++){
     const h=handAt(r,c),act=getAct(h);
     const cell=document.createElement("div");
     cell.className="cell"+(isNA&&isNA(act)?" na":"")+(h===highlight?" hl":"");
-    cell.style.background=colorMap[act]||"var(--na)";cell.textContent=h;container.appendChild(cell);
+    cell.style.background=colorMap[act]||"var(--na)";cell.textContent=h;
+    if(tipFn){const t=tipFn(h,act);if(t)cell.title=h+" \u2014 "+t;}
+    container.appendChild(cell);
   }
 }
 function getColorMap(pos){
@@ -670,6 +673,30 @@ function newQuestion(){
 }
 
 /* ---- View charts ---- */
+/* SB vs BU limp reference charts (Team Bas "SBvsBU Limp"): static, not part of the drills */
+const SB_LIMP_CHARTS={
+  "25":{src:"Team Bas SBvsBU Limp 16bb+",
+    colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Call":"var(--call)","3x raise / fold vs all-in":"var(--raisesmall)","Fold":"var(--fold)"},
+    sets:{
+      "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs QQ JJ TT 99",
+      "All-in":"ATs A9s A8s A7s A6s AKo AQo AJo ATo A9o A8o A7o A6o 88 77 66 55 44 33",
+      "3x raise / fold vs all-in":"KJs KTs K9s KQo QJs QTs Q9s KJo QJo JTs KTo",
+      "Fold":"Q7o J7o T7o K6o Q6o J6o T6o 96o K5o Q5o J5o T5o 95o 85o K4o Q4o J4o T4o 94o 84o 74o 64o 54o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o"}},
+  "10":{src:"Team Bas SBvsBU Limp 10-13bb",
+    colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Call":"var(--call)","Fold":"var(--fold)"},
+    sets:{
+      "3x raise / call vs all-in":"AA KK QQ",
+      "All-in":"AKs AQs AJs ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KQs KJs KTs K9s AQo KQo QJs QTs AJo KJo QJo JJ JTs ATo KTo QTo JTo TT A9o 99 A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22",
+      "Fold":"T5s T4s T3s T2s 95s 94s 93s 92s K8o Q8o J8o T8o 98o 84s 83s 82s K7o Q7o J7o T7o 97o 87o 73s 72s K6o Q6o J6o T6o 96o 86o 76o 62s K5o Q5o J5o T5o 95o 85o 75o 65o K4o Q4o J4o T4o 94o 84o 74o 64o 54o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o"}},
+  "15":{src:"Team Bas SBvsBU Limp 13-16bb",
+    colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Call":"var(--call)","Fold":"var(--fold)"},
+    sets:{
+      "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs QQ JJ TT",
+      "All-in":"ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KJs KTs K9s AQo KQo QJs QTs AJo KJo ATo A9o 99 A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22",
+      "Fold":"94s 93s 92s 83s 82s K7o Q7o J7o T7o 97o 72s K6o Q6o J6o T6o 96o 86o 76o K5o Q5o J5o T5o 95o 85o 75o 65o K4o Q4o J4o T4o 94o 84o 74o 64o 54o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o"}}
+};
+Object.values(SB_LIMP_CHARTS).forEach(c=>{c.map={};Object.keys(c.sets).forEach(k=>c.sets[k].split(" ").forEach(h=>{c.map[h]=k;}));});
+function sbLimpAct(d){const m=SB_LIMP_CHARTS[d].map;return h=>m[h]||"Call";}
 let viewPos="BTN";
 function viewTabsFor(pos){
   const tabs=[];
@@ -683,6 +710,7 @@ function viewTabsFor(pos){
       if(callData[d]&&callData[d][who])tabs.push({label:"call vs jam "+d+"BB",pos:pos+"call",d,who});
     });
   }
+  if(pos==="SB"){tabs.push({label:"SBvsBU Limp 25bb",pos:"SBlimp",d:"25"});tabs.push({label:"SBvsBU Limp 15BB",pos:"SBlimp",d:"15"});tabs.push({label:"SBvsBU Limp 10bb",pos:"SBlimp",d:"10"});}
   return tabs;
 }
 function buildViewTabs(){
@@ -699,17 +727,34 @@ function buildViewTabs(){
 }
 function renderViewTab(t){
   const vm=document.getElementById("viewMatrix"),vl=document.getElementById("viewLegend"),vs=document.getElementById("viewSummary");
+  if(t.pos==="SBlimp"){
+    const ch=SB_LIMP_CHARTS[t.d],act=sbLimpAct(t.d);
+    vl.innerHTML=Object.entries(ch.colors).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
+    buildMatrix(vm,act,ch.colors,null,null,(h,a)=>a);
+    document.getElementById("viewMnemonic").innerHTML="<b>SB vs BU limp, "+t.d+"BB</b> (source: "+ch.src+"). Static reference chart, not part of the drills.";
+    {const s=comboSummary(act,Object.keys(ch.colors),"Fold");
+     vs.innerHTML="<b>Combo weight</b> (of 1326): "+s.line+"<br><b>Playing "+s.played+"%</b> of combos";}
+    return;
+  }
   if(t.pos==="BTNcall"||t.pos==="SBcall"||t.pos==="BBcall"){
     const src=(t.pos==="SBcall")?DATA.SB.call:(t.pos==="BBcall"?DATA.BB.call:DATA.BTN.call);
     const cd=src[t.d][t.who];
     vl.innerHTML=Object.entries(C_BTN_CALL).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
-    buildMatrix(vm,h=>cd[h]?cd[h].a:"NA",C_BTN_CALL,a=>a==="NA",null);
+    buildMatrix(vm,h=>cd[h]?cd[h].a:"NA",C_BTN_CALL,a=>a==="NA",null,(h,a)=>a==="Call"?"Call: "+jamMnemonic("AA"):(a==="Fold"?"Fold: "+jamMnemonic("72o"):""));
+    document.getElementById("viewMnemonic").innerHTML="<b>\ud83d\udca1 Mnemonics</b> (hover a hand for its rule)<br>"
+      +"<b>Call</b>: "+jamMnemonic("AA")+"<br><b>Fold</b>: "+jamMnemonic("72o");
     {const s=comboSummary(h=>cd[h]?cd[h].a:"NA",["Call","Fold"],"Fold");
      vs.innerHTML="<b>Combo weight</b> (of 1326): "+s.line+"<br><b>Calling "+s.played+"%</b> of raised combos";}
   }else{
     const dd=getRangeData(t.pos,t.d);const cm=getColorMap(t.pos);
     vl.innerHTML=Object.entries(cm).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
-    buildMatrix(vm,h=>dd[h]?dd[h].a:"Fold",cm,null,null);
+    buildMatrix(vm,h=>dd[h]?dd[h].a:"Fold",cm,null,null,(h,a)=>mnemonic(t.pos,t.d,h));
+    {const lines=[];
+     Object.keys(cm).forEach(k=>{
+       const sample=allHands().find(h=>getAction(t.pos,t.d,h)===k);
+       if(sample){const m=mnemonic(t.pos,t.d,sample);if(m)lines.push('<span><i class="sw" style="background:'+cm[k]+'"></i><b>'+k+'</b>: '+m+'</span>');}
+     });
+     document.getElementById("viewMnemonic").innerHTML="<b>\ud83d\udca1 Mnemonics</b> (hover a hand for its rule)<br>"+lines.join("<br>");}
     {const passive=(t.pos==="BB")?"Check":"Fold";
      const label=(t.pos==="BB")?"Raising":"Playing";
      const s=comboSummary(h=>dd[h]?dd[h].a:"Fold",Object.keys(cm),passive);
