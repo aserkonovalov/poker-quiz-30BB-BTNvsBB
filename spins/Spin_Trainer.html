@@ -95,6 +95,10 @@
     .next{max-width:100%}
   }
   @media (max-width:380px){.ab{font-size:14px;min-width:54px;padding:12px 2px}.hand{font-size:clamp(36px,13vw,52px)}}
+  .advice{max-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding-right:4px}
+  .advice .adv{padding:9px 12px;margin-bottom:6px;background:var(--panel2);border-left:3px solid var(--line);border-radius:8px;font-size:15px;line-height:1.4}
+  .advice .adv.today{border-left-color:var(--accent);color:var(--ink);font-weight:600}
+  .secHead{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -104,6 +108,28 @@
   <div class="stat"><span>Score <b id="score">0</b>/<b id="total">0</b></span><span>Streak <b id="streak">0</b></span><span>Acc <b id="acc">&mdash;</b></span><span>Misses <b id="missN">0</b></span></div>
 </header>
 <div class="wrap">
+  <div class="card" id="adviceCard">
+    <div class="secHead" style="margin:0">Advice of the day</div>
+    <div class="advice" id="adviceList"></div>
+  </div>
+  <div class="card">
+    <details>
+      <summary>Show a full range chart</summary>
+      <div class="posbar" style="margin-top:12px" id="viewPosBar">
+        <button class="postab active" data-vpos="BTN">BTN</button>
+        <button class="postab" data-vpos="SB">SB</button>
+        <button class="postab" data-vpos="BB">BB</button>
+      </div>
+      <div class="modeRow">
+        <div class="tabs" id="viewTabs"></div>
+      </div>
+      <div class="matrix" id="viewMatrix"></div>
+      <div class="legend" id="viewLegend"></div>
+      <div class="mini" id="viewSummary"></div>
+      <div class="mini" id="viewMnemonic" style="margin-top:10px"></div>
+    </details>
+  </div>
+  <div class="secHead">Drills</div>
 
   <div class="posbar" id="drillPosBar">
     <button class="postab active" data-pos="BTN">BTN</button>
@@ -160,23 +186,6 @@
     </div>
   </div>
 
-  <div class="card">
-    <details>
-      <summary>Show a full range chart</summary>
-      <div class="posbar" style="margin-top:12px" id="viewPosBar">
-        <button class="postab active" data-vpos="BTN">BTN</button>
-        <button class="postab" data-vpos="SB">SB</button>
-        <button class="postab" data-vpos="BB">BB</button>
-      </div>
-      <div class="modeRow">
-        <div class="tabs" id="viewTabs"></div>
-      </div>
-      <div class="matrix" id="viewMatrix"></div>
-      <div class="legend" id="viewLegend"></div>
-      <div class="mini" id="viewSummary"></div>
-      <div class="mini" id="viewMnemonic" style="margin-top:10px"></div>
-    </details>
-  </div>
 
   <div class="card">
     <details id="hmDetails">
@@ -674,65 +683,90 @@ function newQuestion(){
 
 /* ---- View charts ---- */
 /* SB vs BU limp reference charts (Team Bas "SBvsBU Limp"): static, not part of the drills */
-const SB_LIMP_CHARTS={
-  "25":{src:"Team Bas SBvsBU Limp 16bb+",
+const LIMP_CHARTS={
+  "SB25":{title:"SB vs BU limp, 16-25bb",src:"Team Bas SBvsBU Limp 16bb+",
     colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Call":"var(--call)","3x raise / fold vs all-in":"var(--raisesmall)","Fold":"var(--fold)"},
     sets:{
       "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs QQ JJ TT 99",
       "All-in":"ATs A9s A8s A7s A6s AKo AQo AJo ATo A9o A8o A7o A6o 88 77 66 55 44 33",
       "3x raise / fold vs all-in":"KJs KTs K9s KQo QJs QTs Q9s KJo QJo JTs KTo",
       "Fold":"Q7o J7o T7o K6o Q6o J6o T6o 96o K5o Q5o J5o T5o 95o 85o K4o Q4o J4o T4o 94o 84o 74o 64o 54o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o"}},
-  "10":{src:"Team Bas SBvsBU Limp 10-13bb",
+  "SB10":{title:"SB vs BU limp, 10bb",src:"Team Bas SBvsBU Limp 10-13bb",
     colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Call":"var(--call)","Fold":"var(--fold)"},
     sets:{
       "3x raise / call vs all-in":"AA KK QQ",
       "All-in":"AKs AQs AJs ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KQs KJs KTs K9s AQo KQo QJs QTs AJo KJo QJo JJ JTs ATo KTo QTo JTo TT A9o 99 A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22",
       "Fold":"T5s T4s T3s T2s 95s 94s 93s 92s K8o Q8o J8o T8o 98o 84s 83s 82s K7o Q7o J7o T7o 97o 87o 73s 72s K6o Q6o J6o T6o 96o 86o 76o 62s K5o Q5o J5o T5o 95o 85o 75o 65o K4o Q4o J4o T4o 94o 84o 74o 64o 54o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o"}},
-  "15":{src:"Team Bas SBvsBU Limp 13-16bb",
+  "SB15":{title:"SB vs BU limp, 15bb",src:"Team Bas SBvsBU Limp 13-16bb",
     colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Call":"var(--call)","Fold":"var(--fold)"},
     sets:{
       "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs QQ JJ TT",
       "All-in":"ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KJs KTs K9s AQo KQo QJs QTs AJo KJo ATo A9o 99 A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22",
       "Fold":"94s 93s 92s 83s 82s K7o Q7o J7o T7o 97o 72s K6o Q6o J6o T6o 96o 86o 76o K5o Q5o J5o T5o 95o 85o 75o 65o K4o Q4o J4o T4o 94o 84o 74o 64o 54o K3o Q3o J3o T3o 93o 83o 73o 63o 53o 43o K2o Q2o J2o T2o 92o 82o 72o 62o 52o 42o 32o"}}
+,
+  "BB25":{title:"BB MWP Limp|Limp, 16-25bb",src:"Team Bas BB MWP Limp|Limp 16bb+",def:"Check",
+    colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Check":"var(--check)"},
+    sets:{
+      "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs KJs QQ QJs JJ TT 99",
+      "All-in":"ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KTs K9s AQo KQo QTs Q9s AJo KJo QJo JTs J9s ATo KTo T9s A9o A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22"}},
+  "BB15":{title:"BB MWP Limp|Limp, 15bb",src:"Team Bas BB MWP Limp|Limp 13-16bb",def:"Check",
+    colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Check":"var(--check)"},
+    sets:{
+      "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs KJs QQ QJs JJ TT 99",
+      "All-in":"ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KTs AQo KQo QTs AJo KJo QJo JTs ATo A9o A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22"}},
+  "BB10":{title:"BB MWP Limp|Limp, 10bb",src:"Team Bas BB MWP Limp|Limp 10-13bb",def:"Check",
+    colors:{"3x raise / call vs all-in":"var(--raisejam)","All-in":"var(--push)","Check":"var(--check)"},
+    sets:{
+      "3x raise / call vs all-in":"AA AKs AQs AJs KK KQs KJs QQ QJs JJ TT",
+      "All-in":"ATs A9s A8s A7s A6s A5s A4s A3s A2s AKo KTs K9s K8s AQo KQo QTs Q9s AJo KJo QJo JTs J9s ATo KTo T9s A9o 99 A8o 88 A7o 77 A6o 66 A5o 55 A4o 44 A3o 33 A2o 22"}}
 };
-Object.values(SB_LIMP_CHARTS).forEach(c=>{c.map={};Object.keys(c.sets).forEach(k=>c.sets[k].split(" ").forEach(h=>{c.map[h]=k;}));});
-function sbLimpAct(d){const m=SB_LIMP_CHARTS[d].map;return h=>m[h]||"Call";}
+Object.values(LIMP_CHARTS).forEach(c=>{c.map={};Object.keys(c.sets).forEach(k=>c.sets[k].split(" ").forEach(h=>{c.map[h]=k;}));});
+function limpAct(k){const c=LIMP_CHARTS[k],m=c.map,df=c.def||"Call";return h=>m[h]||df;}
 let viewPos="BTN";
 function viewTabsFor(pos){
   const tabs=[];
-  ["25","15","10"].forEach(d=>{if(getRangeData(pos,d))tabs.push({label:d+"BB",pos,d});});
+  const g1=(pos==="BB")?"vs SB limp":"OPEN";
+  ["25","15","10"].forEach(d=>{if(getRangeData(pos,d))tabs.push({label:d+"BB",pos,d,grp:g1});});
   /* position also shows its call-vs-jam charts (by depth). The jamming
      opponent is BB for BTN/SB, and SB for BB. */
   const callData=(pos==="BTN")?DATA.BTN.call:(pos==="SB"?DATA.SB.call:(pos==="BB"?DATA.BB.call:null));
   const who=(pos==="BB")?"SB":"BB";
   if(callData){
     ["25","15","10"].forEach(d=>{
-      if(callData[d]&&callData[d][who])tabs.push({label:"call vs jam "+d+"BB",pos:pos+"call",d,who});
+      if(callData[d]&&callData[d][who])tabs.push({label:d+"BB",pos:pos+"call",d,who,grp:"CALL vs JAM"});
     });
   }
-  if(pos==="SB"){tabs.push({label:"SBvsBU Limp 25bb",pos:"SBlimp",d:"25"});tabs.push({label:"SBvsBU Limp 15BB",pos:"SBlimp",d:"15"});tabs.push({label:"SBvsBU Limp 10bb",pos:"SBlimp",d:"10"});}
+  if(pos==="SB"){[["SB25","SBvsBU Limp 16-25bb"],["SB15","SBvsBU Limp 15BB"],["SB10","SBvsBU Limp 10bb"]].forEach(x=>tabs.push({label:x[1],pos:"limp",d:x[0],grp:"vs BTN limp"}));}
+  if(pos==="BB"){[["BB25","BB MWP Limp|Limp 16-25bb"],["BB15","BB MWP Limp|Limp 15bb"],["BB10","BB MWP Limp|Limp 10bb"]].forEach(x=>tabs.push({label:x[1],pos:"limp",d:x[0],grp:"MWP Limp|Limp"}));}
   return tabs;
 }
 function buildViewTabs(){
   const box=document.getElementById("viewTabs");box.innerHTML="";
   const tabs=viewTabsFor(viewPos);
+  const groups={};
   tabs.forEach((t,i)=>{
+    if(!groups[t.grp]){
+      const wrap=document.createElement("div");wrap.style.cssText="flex:1 1 100%;margin-bottom:6px";
+      const lab=document.createElement("div");lab.className="mini";lab.style.cssText="text-align:left;font-weight:700;letter-spacing:.06em;margin:4px 0";lab.textContent=t.grp;
+      const row=document.createElement("div");row.className="tabs";
+      wrap.appendChild(lab);wrap.appendChild(row);box.appendChild(wrap);groups[t.grp]=row;
+    }
     const b=document.createElement("button");b.className="tab"+(i===0?" active":"");b.textContent=t.label;
     b.onclick=()=>{
       box.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");
       renderViewTab(t);
-    };box.appendChild(b);
+    };groups[t.grp].appendChild(b);
   });
   if(tabs.length)renderViewTab(tabs[0]);
 }
 function renderViewTab(t){
   const vm=document.getElementById("viewMatrix"),vl=document.getElementById("viewLegend"),vs=document.getElementById("viewSummary");
-  if(t.pos==="SBlimp"){
-    const ch=SB_LIMP_CHARTS[t.d],act=sbLimpAct(t.d);
+  if(t.pos==="limp"){
+    const ch=LIMP_CHARTS[t.d],act=limpAct(t.d);
     vl.innerHTML=Object.entries(ch.colors).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
     buildMatrix(vm,act,ch.colors,null,null,(h,a)=>a);
-    document.getElementById("viewMnemonic").innerHTML="<b>SB vs BU limp, "+t.d+"BB</b> (source: "+ch.src+"). Static reference chart, not part of the drills.";
-    {const s=comboSummary(act,Object.keys(ch.colors),"Fold");
+    document.getElementById("viewMnemonic").innerHTML="<b>"+ch.title+"</b> (source: "+ch.src+"). Static reference chart, not part of the drills.";
+    {const s=comboSummary(act,Object.keys(ch.colors),ch.def==="Check"?"Check":"Fold");
      vs.innerHTML="<b>Combo weight</b> (of 1326): "+s.line+"<br><b>Playing "+s.played+"%</b> of combos";}
     return;
   }
@@ -949,6 +983,15 @@ renderProfileSelect();
 buildViewTabs();
 newQuestion();
 updateStats();
+/* ---- Advice of the day (scrollable list; today's pick highlighted) ---- */
+const ADVICES=[
+  "If you're sure you're behind, fold. Calling anyway is the worst move in poker."
+];
+(function(){
+  const box=document.getElementById("adviceList");if(!box)return;
+  const day=Math.floor(Date.now()/86400000),ti=day%ADVICES.length;
+  ADVICES.forEach((t,i)=>{const d=document.createElement("div");d.className="adv"+(i===ti?" today":"");d.textContent=t;box.appendChild(d);});
+})();
 </script>
 </body>
 </html>
