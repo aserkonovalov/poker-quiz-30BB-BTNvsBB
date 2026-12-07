@@ -180,6 +180,15 @@
   body.focusMode .wrap{padding:6px}
   body.focusMode .drillTools{margin:0 0 6px}
   body.focusMode .drillTools .profBtn{min-height:44px}
+  .weakList{display:flex;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  .chip{display:inline-flex;gap:6px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;margin:3px}
+  .chip b{color:var(--bad)}
+  .guideBody h3{font-size:15px;margin:16px 0 6px;color:var(--accent);line-height:1.35}
+  .guideBody h3:first-child{margin-top:8px}
+  .guideBody p,.guideBody li{font-size:14px;line-height:1.55;color:#cdd3da}
+  .guideBody p{margin:6px 0}
+  .guideBody ul{margin:6px 0 6px 18px;padding:0}
+  .guideBody li{margin:5px 0}
 </style>
 </head>
 <body>
@@ -193,6 +202,12 @@
   <div class="card" id="adviceCard">
     <div class="secHead" style="margin:0">Advice of the day</div>
     <div class="advice" id="adviceList"></div>
+  </div>
+  <div class="card" id="guideCard">
+    <details id="guideDetails">
+      <summary>How to use the app further?</summary>
+      <div class="guideBody" id="guideBody"></div>
+    </details>
   </div>
   <div class="card" id="chartCard">
     <details id="viewDetails">
@@ -240,7 +255,15 @@
       <div class="tabs" id="modeTabs">
         <button class="tab active" data-m="all">All hands</button>
         <button class="tab" data-m="mixed">Complex cases only</button>
-        <button class="tab" data-m="miss">Repeat my misses</button>
+      </div>
+    </div>
+    <div class="modeRow dmSel">
+      <span class="lbl">Previous mistakes</span>
+      <div class="tabs" id="errTabs">
+        <button class="tab" data-m="err:all">All errors</button>
+        <button class="tab" data-m="err:1">Last 1 session</button>
+        <button class="tab" data-m="err:5">Last 5 sessions</button>
+        <button class="tab" data-m="err:10">Last 10 sessions</button>
       </div>
     </div>
     <div class="modeRow settingsRow dmSel">
@@ -297,9 +320,21 @@
           <button class="tab" data-hmd="10">10 BB</button>
         </div>
       </div>
+      <div class="modeRow">
+        <span class="lbl">Period</span>
+        <div class="tabs" id="hmPeriodTabs">
+          <button class="tab active" data-hp="all">All time</button>
+          <button class="tab" data-hp="1">Last 1 session</button>
+          <button class="tab" data-hp="5">Last 5 sessions</button>
+          <button class="tab" data-hp="10">Last 10 sessions</button>
+        </div>
+      </div>
+      <div class="mini" id="hmSessions"></div>
       <div class="mini" id="hmSummary"></div>
       <div class="matrix" id="hmGrid"></div>
       <div class="legend" id="hmLegend"></div>
+      <div class="secHead" style="margin:14px 0 4px;text-align:center">Weak points</div>
+      <div class="weakList" id="hmWeak"></div>
       <button class="next" id="hmReset" style="max-width:220px;background:var(--panel2);color:var(--muted);border:1px solid var(--line)">Reset my progress</button>
     </details>
   </div>
@@ -333,6 +368,12 @@
     </details>
   </div>
 
+  <div class="card" id="notesCard">
+    <details id="notesDetails">
+      <summary>Notes</summary>
+      <div class="guideBody" id="notesBody"></div>
+    </details>
+  </div>
 </div>
 <footer></footer>
 
@@ -356,7 +397,7 @@ const FR={
   "My progress — mastery heatmap":"Ma progression — carte de maîtrise",
   "Range builder — tap the whole range from memory":"Constructeur de range — retape tout le range de mémoire",
   "Stack depth":"Profondeur de stack","Drill mode":"Type d'entraînement","Mixed":"Mixte","All hands":"Toutes les mains",
-  "Complex cases only":"Cas complexes seulement","Repeat my misses":"Refaire mes erreurs",
+  "Complex cases only":"Cas complexes seulement",
   "Auto-advance on correct":"Suite auto si bonne réponse","Speed mode":"Mode rapide","Reset my progress":"Réinitialiser ma progression",
   "Pick a spot, then tap every hand you'd play that action":"Choisis un spot, puis touche chaque main que tu jouerais avec cette action",
   "Check my range":"Vérifier mon range","Next hand →":"Main suivante →","Player":"Joueur","+ New":"+ Nouveau",
@@ -422,7 +463,33 @@ const FR={
   "<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b>":"<b>{p} {d}BB</b> — vues {s}/169 · <b>maîtrisées {m}/169 ({c} %)</b>",
   "low acc":"précision basse","mid":"moyenne","high":"haute","unseen":"non vue","mastered = 3+ correct in a row":"maîtrisée = 3+ bonnes réponses d'affilée",
   "Reset all your progress stats? This cannot be undone.":"Réinitialiser toutes tes statistiques de progression ? Action irréversible.",
-  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode entraînement","Chart mode":"Mode range","Progress mode":"Mode progression","Builder mode":"Mode constructeur","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour"
+  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode entraînement","Chart mode":"Mode range","Progress mode":"Mode progression","Builder mode":"Mode constructeur","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour","Previous mistakes":"Erreurs précédentes","All errors":"Toutes les erreurs","Last 1 session":"Dernière session","Last 5 sessions":"5 dernières sessions","Last 10 sessions":"10 dernières sessions","Guest (no tracking)":"Invité (sans suivi)","This name is reserved.":"Ce nom est réservé.","Guest mode keeps no history. Pick a player to track your mistakes.":"Le mode invité ne garde pas d'historique. Choisis un joueur pour suivre tes erreurs.","No mistakes in this period yet — play some hands first.":"Aucune erreur sur cette période pour l'instant — joue quelques mains d'abord.","Period":"Période","All time":"Depuis le début","Weak points":"Points faibles","Sessions logged: {n}":"Sessions enregistrées : {n}","last":"dernière","Guest mode: nothing is tracked.":"Mode invité : rien n'est enregistré.","No mistakes in this period.":"Aucune erreur sur cette période.","<b>{p} {d}BB</b> — seen {s}/169 · {r} correct · {e} mistakes":"<b>{p} {d}BB</b> — vues {s}/169 · {r} bonnes · {e} erreurs","How to use the app further?":"Comment aller plus loin avec l'application ?","Notes":"Notes",
+  "Positions: use the charts for earlier seats too":"Les positions : applique les ranges aux places plus tôt dans le tour",
+  "This app only covers BTN, SB and BB, but the same logic works for earlier positions in MTTs and Sit & Go. The earlier your position, the tighter your range.":"Cette application ne couvre que BTN, SB et BB, mais la même logique fonctionne pour les positions plus précoces en MTT et en Sit & Go. Plus ta position est précoce, plus ton range doit être serré.",
+  "If you know the BTN range well, you already know the cutoff range: with 15-25 BB, just remove the weakest hands from the BTN range. In the hijack remove more, in the lojack more again, and so on.":"Si tu connais bien le range du BTN, tu connais déjà celui du cutoff : avec 15-25 BB, retire simplement les pires mains du range du BTN. Au hijack tu en retires plus, au lojack encore plus, et ainsi de suite.",
+  "Shorter than 15 BB in early positions":"Moins de 15 BB aux places précoces",
+  "The method is the same as above 15 BB: cut the weakest hands step by step, from late position to early position.":"La méthode est la même qu'au-dessus de 15 BB : retire progressivement les pires mains, de la position tardive vers la position précoce.",
+  "Start by cutting the low hands, such as suited connectors, and rather keep the high broadway cards.":"Commence par enlever les petites mains, comme les connecteurs assortis, et garde plutôt les grosses cartes (broadways).",
+  "Blockers matter a lot when you are short-stacked. Holding an A or a K makes it less likely that an opponent has one too, and so less likely that he calls your shove.":"Les bloqueurs comptent beaucoup quand tu as un petit stack. Avoir un As ou un Roi dans ta main réduit les chances qu'un adversaire en ait un aussi, donc qu'il paye ton tapis.",
+  "Maniacs and nits: adapt to your opponent":"Maniaques et nits : adapte-toi à ton adversaire",
+  "In amateur poker, the winner is not the player who knows the GTO charts by heart. A computer playing GTO will not lose in the long run against another computer and will beat a human. But in real life you play against humans: either more aggressive than the charts (“maniac” or loose) or more passive and selective (“nit” or tight).":"Au poker amateur, le gagnant n'est pas celui qui connaît les charts GTO par cœur. Un ordinateur qui joue GTO ne perd pas à long terme contre un autre ordinateur et bat un humain. Mais dans la vraie vie tu joues contre des humains : soit plus agressifs que les charts (« maniaque » ou loose), soit plus passifs et sélectifs (« nit » ou tight).",
+  "Always identify which type your opponent is, then adapt in the opposite direction. Knowing the charts and adapting to the opponent wins more than knowing the charts alone.":"Identifie toujours le type de ton adversaire, puis adapte-toi dans le sens opposé. Connaître les charts et s'adapter à l'adversaire rapporte plus que connaître seulement les charts.",
+  "Against an aggressive, loose maniac: tighten your range, so that after the flop you more often have the better hand than he does.":"Contre un maniaque agressif et loose : serre ton range, pour avoir plus souvent la meilleure main que lui après le flop.",
+  "Against a tight opponent: open more hands. Add the borderline hands of the charts to your open-raise range instead of calling or folding them (the “Complex cases only” drill trains exactly these hands).":"Contre un adversaire tight : ouvre plus de mains. Ajoute les cas limites des charts à ton range d'ouverture au lieu de suivre ou de te coucher (l'entraînement « Cas complexes seulement » travaille exactement ces mains).",
+  "Limits of this app":"Limites de l'application",
+  "Scope: 3-handed Spin & Go only (BTN, SB, BB), with stacks of 25, 15 and 10 BB. All players are assumed to have the same stack. For the limp charts, 25 BB stands for 16-25 BB, 15 for 13-16 BB and 10 for 10-13 BB.":"Périmètre : Spin & Go à 3 joueurs uniquement (BTN, SB, BB), avec des stacks de 25, 15 et 10 BB. Tous les joueurs sont supposés avoir le même stack. Pour les charts de limp, 25 BB correspond à 16-25 BB, 15 à 13-16 BB et 10 à 10-13 BB.",
+  "Preflop only: the app trains your first decision and the call-or-fold answer to an all-in. It does not cover postflop play.":"Preflop uniquement : l'application entraîne ta première décision et la réponse suivre ou se coucher face à un tapis. Elle ne couvre pas le jeu postflop.",
+  "Fixed sizes: the BTN opens for 2 BB, and the SB and BB raise sizes follow the stack depth (see the buttons). Other sizes need adjusting.":"Mises fixes : le BTN ouvre à 2 BB, et les tailles de relance de la SB et de la BB suivent la profondeur de stack (voir les boutons). Pour d'autres tailles, il faut adapter.",
+  "Limp charts are not solver-approved: a solver does not limp, so the SB-vs-BTN-limp and BB multiway limp charts are practical references, not equilibrium ranges.":"Les charts de limp ne sont pas validés par un solveur : un solveur ne limpe pas, donc les charts SB vs limp BTN et BB multiway sont des références pratiques, pas des ranges d'équilibre.",
+  "Mixed strategies are simplified: when a chart mixes actions, the drill treats the most frequent one as correct and shows the percentages after your answer. “Complex cases only” drills the hands where no action reaches 85%.":"Les stratégies mixtes sont simplifiées : quand un chart mélange des actions, l'entraînement considère la plus fréquente comme correcte et affiche les pourcentages après ta réponse. « Cas complexes seulement » fait travailler les mains où aucune action n'atteint 85 %.",
+  "The ranges were read from chart images, so small reading errors are possible. The prize structure, rake and opponent model are those of the original charts and are not shown here. The limp charts are based on the free Spin & Go charts of Team Bas Poker.":"Les ranges ont été lus à partir d'images de charts, de petites erreurs de lecture sont donc possibles. La structure des gains, le rake et le modèle d'adversaire sont ceux des charts d'origine et ne sont pas affichés ici. Les charts de limp sont basés sur les charts Spin & Go gratuits de Team Bas Poker.",
+  "Your history stays in this browser on this device only. Clearing the site data, or switching device or browser, starts from zero. The last 20,000 answers are kept per player. Guest mode saves nothing. A session ends after 30 minutes without an answer.":"Ton historique reste uniquement dans ce navigateur, sur cet appareil. Effacer les données du site, ou changer d'appareil ou de navigateur, repart de zéro. Les 20 000 dernières réponses sont gardées par joueur. Le mode invité n'enregistre rien. Une session se termine après 30 minutes sans réponse.",
+  "Good to know":"Bon à savoir",
+  "Keyboard (computer): F = fold, R = open and P = jam on the BTN; C = call and F = fold after an all-in; Space or Enter = next hand.":"Clavier (ordinateur) : F = se coucher, R = ouvrir et P = tapis au BTN ; C = suivre et F = se coucher face à un tapis ; Espace ou Entrée = main suivante.",
+  "Speed mode gives you 3, 5 or 10 seconds per hand. Running out of time counts as a mistake.":"Le mode rapide te donne 3, 5 ou 10 secondes par main. Un temps écoulé compte comme une erreur.",
+  "The suits of your cards are random. Only the hand type (pair, suited, offsuit) matters.":"Les couleurs de tes cartes sont aléatoires. Seul le type de main compte (paire, assortie, dépareillée).",
+  "The Previous mistakes drills and the Weak points list in My progress use your saved history. Use ← Back to leave a full-screen mode.":"Les entraînements « Erreurs précédentes » et la liste « Points faibles » de Ma progression utilisent ton historique enregistré. Utilise ← Retour pour quitter un mode plein écran.",
+  "This app is a training aid. Always adapt to your opponents and to the situation.":"Cette application est une aide à l'entraînement. Adapte-toi toujours à tes adversaires et à la situation."
 };
 function nf(x){const s=String(x);return LANG==="fr"?s.replace(".",","):s;}
 function tr(k,v){let s=(LANG==="fr"&&FR[k]!==undefined)?FR[k]:k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s;}
@@ -521,7 +588,48 @@ let STATS={};
 try{STATS=JSON.parse(lsGet("stats")||"{}");}catch(e){STATS={};}
 function statKey(pos,d,h){return pos+"|"+d+"|"+h;}
 function getStat(pos,d,h){const k=statKey(pos,d,h);return STATS[k]||(STATS[k]={seen:0,correct:0,wrong:0,streak:0,lastMs:0,box:0,due:0});}
-function saveStats(){lsSet("stats",JSON.stringify(STATS));}
+const GUEST="Guest";
+function isGuest(){return activeProfile()===GUEST;}
+function saveStats(){if(isGuest())return;lsSet("stats",JSON.stringify(STATS));}
+/* ---- Answer log: [time, sessionStart, pos, depth, hand, ok]; a session ends after 30 min idle ---- */
+const SESSION_GAP=30*60*1000,LOG_CAP=20000;
+let LOG=[],logTimer=null;
+function loadLog(){LOG=[];if(isGuest())return;try{LOG=JSON.parse(lsGet("log")||"[]");}catch(e){LOG=[];}}
+function flushLog(){
+  if(logTimer){clearTimeout(logTimer);logTimer=null;}
+  if(isGuest())return;
+  if(LOG.length>LOG_CAP)LOG=LOG.slice(-LOG_CAP);
+  lsSet("log",JSON.stringify(LOG));
+}
+function logAnswer(pos,d,h,ok){
+  if(isGuest())return;
+  const t=Date.now(),last=LOG.length?LOG[LOG.length-1]:null;
+  const s=(last&&t-last[0]<=SESSION_GAP)?last[1]:t;
+  LOG.push([t,s,pos,d,h,ok?1:0]);
+  if(!logTimer)logTimer=setTimeout(flushLog,1500);
+}
+window.addEventListener("pagehide",flushLog);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushLog();});
+function sessionIds(){const o=[];let prev=null;LOG.forEach(e=>{if(e[1]!==prev){o.push(e[1]);prev=e[1];}});return o;}
+/* n = 0 -> everything, otherwise the entries of the last n sessions */
+function logWindow(n){if(!n)return LOG;const keep=new Set(sessionIds().slice(-n));return LOG.filter(e=>keep.has(e[1]));}
+/* statKey -> number of wrong answers in the window (all time also counts older stats that predate the log) */
+function errCounts(n){
+  const m={};
+  logWindow(n).forEach(e=>{if(!e[5]){const k=statKey(e[2],e[3],e[4]);m[k]=(m[k]||0)+1;}});
+  if(!n)Object.keys(STATS).forEach(k=>{const w=STATS[k].wrong||0;if(w>(m[k]||0))m[k]=w;});
+  return m;
+}
+function errPick(n){
+  const inScope=new Set(fullPool().map(q=>statKey(q.pos,q.depth,q.hand)));
+  const m=errCounts(n),keys=Object.keys(m).filter(k=>inScope.has(k));
+  if(!keys.length)return null;
+  let tot=0;const ws=keys.map(k=>{const st=STATS[k],w=m[k]*((st&&st.streak>=3)?0.3:1);tot+=w;return w;});
+  let r=Math.random()*tot;
+  for(let i=0;i<keys.length;i++){r-=ws[i];if(r<=0)return parseKey(keys[i]);}
+  return parseKey(keys[keys.length-1]);
+}
+loadLog();
 /* Leitner spaced-repetition intervals per box (ms). Correct promotes a box
    (longer wait); wrong resets to box 0 (due immediately). */
 const SRS_INTERVALS=[0, 30e3, 2*60e3, 10*60e3, 60*60e3, 24*3600e3, 3*24*3600e3];
@@ -532,6 +640,7 @@ function recordResult(pos,d,h,wasCorrect,ms){
   else{s.wrong++;s.streak=0;s.box=0;}
   s.due=Date.now()+SRS_INTERVALS[s.box];
   if(ms)s.lastMs=ms;
+  logAnswer(pos,d,h,wasCorrect);
   saveStats();
 }
 /* a hand is "missed/due" if its most recent answer was wrong, i.e. streak===0 && wrong>0 */
@@ -583,11 +692,9 @@ function fullPool(){
   return p;
 }
 function pickQuestion(){
-  if(drillMode==="miss"){
-    const inScope=new Set(fullPool().map(q=>statKey(q.pos,q.depth,q.hand)));
-    const mk=missKeys().filter(k=>inScope.has(k));
-    if(!mk.length)return null;
-    return parseKey(mk[Math.floor(Math.random()*mk.length)]);
+  if(drillMode.indexOf("err:")===0){
+    if(isGuest())return null;
+    return errPick(drillMode==="err:all"?0:parseInt(drillMode.slice(4),10));
   }
   if(drillMode==="mixed"){const p=mixedPool();return weightedPick(p);}
   return weightedPick(fullPool());
@@ -844,8 +951,9 @@ function newQuestion(){
     document.getElementById("feedback").textContent="";document.getElementById("pcts").textContent="";
     document.getElementById("qtitle").textContent="";document.getElementById("nextBtn").style.display="none";document.getElementById("drillWarn").style.display="none";
     document.getElementById("matrixWrap").classList.remove("show","err");
-    empty.style.display=(drillMode==="miss")?"block":"none";
-    if(drillMode==="miss")empty.textContent=tr("No misses yet — play some hands first.");
+    const isErr=drillMode.indexOf("err:")===0;
+    empty.style.display=isErr?"block":"none";
+    if(isErr)empty.textContent=isGuest()?tr("Guest mode keeps no history. Pick a player to track your mistakes."):tr("No mistakes in this period yet — play some hands first.");
     if(drillMode==="mixed"){empty.style.display="block";empty.textContent=tr("No complex cases at this selection.");}
     document.getElementById("drillTable").innerHTML="";stopSpeedTimer();
     return;
@@ -1075,7 +1183,7 @@ function renderViewTable(tab){
 }
 /* ---- Wiring ---- */
 document.querySelectorAll("#depthTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#depthTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");depthMode=t.dataset.d;newQuestion();};});
-document.querySelectorAll("#modeTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#modeTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");drillMode=t.dataset.m;newQuestion();};});
+document.querySelectorAll("#modeTabs .tab,#errTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#modeTabs .tab,#errTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");drillMode=t.dataset.m;newQuestion();};});
 const autoCb=document.getElementById("autoAdvance");autoCb.checked=autoAdvance;
 autoCb.onchange=()=>{autoAdvance=autoCb.checked;lsSet("autoAdvance",autoAdvance?"1":"0");};
 
@@ -1188,31 +1296,49 @@ function accColor(s){
   const hue=Math.round(acc*120); /* 0=red,120=green */
   return "hsl("+hue+",70%,45%)";
 }
+let hmPeriod="all";
 function hmRender(){
-  const dd=getRangeData(hmPos,hmDepth);
+  const n=hmPeriod==="all"?0:parseInt(hmPeriod,10);
   const g=document.getElementById("hmGrid");g.innerHTML="";
-  let seen=0,mastered=0,cells=0;
+  /* per-hand numbers: all time -> stats, a period -> the answer log */
+  const per={};
+  if(n)logWindow(n).forEach(e=>{if(e[2]===hmPos&&e[3]===hmDepth){const o=per[e[4]]||(per[e[4]]={seen:0,correct:0,wrong:0,streak:0});o.seen++;if(e[5])o.correct++;else o.wrong++;}});
+  const statOf=h=>n?per[h]:STATS[statKey(hmPos,hmDepth,h)];
+  let seen=0,mastered=0,cells=0,errs=0,right=0;const weak=[];
   for(let r=0;r<13;r++)for(let c=0;c<13;c++){
-    const h=handAt(r,c);const s=STATS[statKey(hmPos,hmDepth,h)];cells++;
+    const h=handAt(r,c);const s=statOf(h);cells++;
     const cell=document.createElement("div");cell.className="cell";
     cell.style.background=accColor(s);
     cell.textContent=h;cell.style.color=(s&&s.seen)?"#0b0d12":"#6b7280";
-    if(s&&s.seen){seen++;if(s.streak>=3)mastered++;cell.title=h+": "+s.correct+"/"+s.seen;}
+    if(s&&s.seen){
+      seen++;if(!n&&s.streak>=3)mastered++;errs+=s.wrong||0;right+=s.correct||0;
+      cell.title=h+": "+s.correct+"/"+s.seen;
+      if(s.wrong>0)weak.push({h:h,w:s.wrong,n:s.seen});
+    }
     g.appendChild(cell);
   }
   const masterPct=Math.round(100*mastered/cells);
-  document.getElementById("hmSummary").innerHTML=
-    tr("<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b>",{p:posName(hmPos),d:hmDepth,s:seen,m:mastered,c:masterPct});
+  document.getElementById("hmSummary").innerHTML=n
+    ?tr("<b>{p} {d}BB</b> — seen {s}/169 · {r} correct · {e} mistakes",{p:posName(hmPos),d:hmDepth,s:seen,r:right,e:errs})
+    :tr("<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b>",{p:posName(hmPos),d:hmDepth,s:seen,m:mastered,c:masterPct});
+  const ids=sessionIds();
+  document.getElementById("hmSessions").textContent=isGuest()?tr("Guest mode: nothing is tracked."):
+    tr("Sessions logged: {n}",{n:ids.length})+(ids.length?" · "+tr("last")+": "+new Date(ids[ids.length-1]).toLocaleString(LANG==="fr"?"fr-FR":"en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"");
+  weak.sort((a,b)=>b.w-a.w||(b.w/b.n)-(a.w/a.n));
+  document.getElementById("hmWeak").innerHTML=weak.length
+    ?weak.slice(0,12).map(x=>'<span class="chip">'+x.h+' <b>'+x.w+'/'+x.n+'</b></span>').join("")
+    :'<span class="mini">'+tr("No mistakes in this period.")+'</span>';
   document.getElementById("hmLegend").innerHTML=
     '<span><i class="sw" style="background:hsl(0,70%,45%)"></i>'+tr("low acc")+'</span>'+
     '<span><i class="sw" style="background:hsl(60,70%,45%)"></i>'+tr("mid")+'</span>'+
     '<span><i class="sw" style="background:hsl(120,70%,45%)"></i>'+tr("high")+'</span>'+
-    '<span><i class="sw" style="background:var(--panel2)"></i>'+tr("unseen")+'</span> · '+tr("mastered = 3+ correct in a row");
+    '<span><i class="sw" style="background:var(--panel2)"></i>'+tr("unseen")+'</span>'+(n?"":' · '+tr("mastered = 3+ correct in a row"));
 }
 document.querySelectorAll("#hmPosBar .postab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#hmPosBar .postab").forEach(x=>x.classList.remove("active"));t.classList.add("active");hmPos=t.dataset.hmpos;hmRender();};});
 document.querySelectorAll("#hmDepthTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#hmDepthTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");hmDepth=t.dataset.hmd;hmRender();};});
+document.querySelectorAll("#hmPeriodTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#hmPeriodTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");hmPeriod=t.dataset.hp;hmRender();};});
 document.getElementById("hmDetails").addEventListener("toggle",function(){if(this.open)hmRender();});
-document.getElementById("hmReset").onclick=function(){if(confirm(tr("Reset all your progress stats? This cannot be undone."))){STATS={};saveStats();hmRender();updateStats();}};
+document.getElementById("hmReset").onclick=function(){if(confirm(tr("Reset all your progress stats? This cannot be undone."))){STATS={};saveStats();LOG=[];flushLog();hmRender();updateStats();}};
 
 document.addEventListener("keydown",e=>{
   if(!answered){
@@ -1237,10 +1363,12 @@ document.querySelectorAll("#viewPosBar .postab").forEach(t=>{
 function renderProfileSelect(){
   const sel=document.getElementById("profSelect");sel.innerHTML="";
   profiles().forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent=p;if(p===activeProfile())o.selected=true;sel.appendChild(o);});
+  const g=document.createElement("option");g.value=GUEST;g.textContent=tr("Guest (no tracking)");if(isGuest())g.selected=true;sel.appendChild(g);
 }
 function reloadProfile(){
   /* re-read this profile's stats & settings, reset the session, refresh UI */
-  try{STATS=JSON.parse(lsGet("stats")||"{}");}catch(e){STATS={};}
+  try{STATS=isGuest()?{}:JSON.parse(lsGet("stats")||"{}");}catch(e){STATS={};}
+  loadLog();
   autoAdvance=(lsGet("autoAdvance")==="1");document.getElementById("autoAdvance").checked=autoAdvance;
   speedMode=(lsGet("speedMode")==="1");document.getElementById("speedToggle").checked=speedMode;
   SPEED_MS=parseInt(lsGet("speedMs")||"3000",10);markSpeedTab();
@@ -1248,10 +1376,12 @@ function reloadProfile(){
   newQuestion();updateStats();
   if(document.getElementById("hmDetails").open)hmRender();
 }
-document.getElementById("profSelect").onchange=function(){setActiveProfile(this.value);reloadProfile();};
+document.getElementById("profSelect").onchange=function(){flushLog();setActiveProfile(this.value);reloadProfile();};
 document.getElementById("profNew").onclick=function(){
   const name=(prompt(tr("New player name:"))||"").trim();
   if(!name)return;
+  if(name.toLowerCase()===GUEST.toLowerCase()){alert(tr("This name is reserved."));return;}
+  flushLog();
   const list=profiles();if(list.indexOf(name)<0){list.push(name);setProfiles(list);}
   setActiveProfile(name);renderProfileSelect();reloadProfile();
 };
@@ -1305,6 +1435,7 @@ document.getElementById("matrixWrap").addEventListener("click",function(e){if(e.
 if(location.search.indexOf("view=drills")>=0)drillsModeOn();
 /* keep progress in sync between windows (storage events fire in the OTHER window) */
 window.addEventListener("storage",function(e){
+  if(e.key===profKey("log")){loadLog();if(document.getElementById("hmDetails").open)hmRender();}
   if(e.key===profKey("stats")){
     try{STATS=JSON.parse(e.newValue||"{}");}catch(x){STATS={};}
     updateStats();if(document.getElementById("hmDetails").open)hmRender();
@@ -1333,12 +1464,52 @@ function focusOff(){
 document.querySelectorAll(".secMode").forEach(b=>{b.onclick=function(){focusOn(b.dataset.sec);};});
 document.querySelectorAll(".secBack").forEach(b=>{b.onclick=focusOff;});
 (function(){const m={chart:"chartCard",progress:"hmCard",builder:"rbCard"};const q=location.search.match(/view=(chart|progress|builder)/);if(q)focusOn(m[q[1]]);})();
+/* ---- How to use the app further? / Notes (English text is the key, FR below) ---- */
+const GUIDE_ITEMS=[
+  {t:"Positions: use the charts for earlier seats too",p:[
+    "This app only covers BTN, SB and BB, but the same logic works for earlier positions in MTTs and Sit & Go. The earlier your position, the tighter your range.",
+    "If you know the BTN range well, you already know the cutoff range: with 15-25 BB, just remove the weakest hands from the BTN range. In the hijack remove more, in the lojack more again, and so on."]},
+  {t:"Shorter than 15 BB in early positions",p:[
+    "The method is the same as above 15 BB: cut the weakest hands step by step, from late position to early position.",
+    "Start by cutting the low hands, such as suited connectors, and rather keep the high broadway cards.",
+    "Blockers matter a lot when you are short-stacked. Holding an A or a K makes it less likely that an opponent has one too, and so less likely that he calls your shove."]},
+  {t:"Maniacs and nits: adapt to your opponent",p:[
+    "In amateur poker, the winner is not the player who knows the GTO charts by heart. A computer playing GTO will not lose in the long run against another computer and will beat a human. But in real life you play against humans: either more aggressive than the charts (“maniac” or loose) or more passive and selective (“nit” or tight).",
+    "Always identify which type your opponent is, then adapt in the opposite direction. Knowing the charts and adapting to the opponent wins more than knowing the charts alone.",
+    "Against an aggressive, loose maniac: tighten your range, so that after the flop you more often have the better hand than he does.",
+    "Against a tight opponent: open more hands. Add the borderline hands of the charts to your open-raise range instead of calling or folding them (the “Complex cases only” drill trains exactly these hands)."]}
+];
+const NOTES_ITEMS=[
+  {t:"Limits of this app",li:[
+    "Scope: 3-handed Spin & Go only (BTN, SB, BB), with stacks of 25, 15 and 10 BB. All players are assumed to have the same stack. For the limp charts, 25 BB stands for 16-25 BB, 15 for 13-16 BB and 10 for 10-13 BB.",
+    "Preflop only: the app trains your first decision and the call-or-fold answer to an all-in. It does not cover postflop play.",
+    "Fixed sizes: the BTN opens for 2 BB, and the SB and BB raise sizes follow the stack depth (see the buttons). Other sizes need adjusting.",
+    "Limp charts are not solver-approved: a solver does not limp, so the SB-vs-BTN-limp and BB multiway limp charts are practical references, not equilibrium ranges.",
+    "Mixed strategies are simplified: when a chart mixes actions, the drill treats the most frequent one as correct and shows the percentages after your answer. “Complex cases only” drills the hands where no action reaches 85%.",
+    "The ranges were read from chart images, so small reading errors are possible. The prize structure, rake and opponent model are those of the original charts and are not shown here. The limp charts are based on the free Spin & Go charts of Team Bas Poker.",
+    "Your history stays in this browser on this device only. Clearing the site data, or switching device or browser, starts from zero. The last 20,000 answers are kept per player. Guest mode saves nothing. A session ends after 30 minutes without an answer."]},
+  {t:"Good to know",li:[
+    "Keyboard (computer): F = fold, R = open and P = jam on the BTN; C = call and F = fold after an all-in; Space or Enter = next hand.",
+    "Speed mode gives you 3, 5 or 10 seconds per hand. Running out of time counts as a mistake.",
+    "The suits of your cards are random. Only the hand type (pair, suited, offsuit) matters.",
+    "The Previous mistakes drills and the Weak points list in My progress use your saved history. Use ← Back to leave a full-screen mode.",
+    "This app is a training aid. Always adapt to your opponents and to the situation."]}
+];
+function renderGuideBox(boxId,items,listTag){
+  const box=document.getElementById(boxId);if(!box)return;box.innerHTML="";
+  items.forEach((it,i)=>{
+    const h=document.createElement("h3");h.textContent=(listTag==="p"?(i+1)+". ":"")+tr(it.t);box.appendChild(h);
+    if(listTag==="p"){it.p.forEach(tx=>{const p=document.createElement("p");p.textContent=tr(tx);box.appendChild(p);});}
+    else{const ul=document.createElement("ul");it.li.forEach(tx=>{const li=document.createElement("li");li.textContent=tr(tx);ul.appendChild(li);});box.appendChild(ul);}
+  });
+}
+function renderGuide(){renderGuideBox("guideBody",GUIDE_ITEMS,"p");renderGuideBox("notesBody",NOTES_ITEMS,"li");}
 /* ---- Language toggle ---- */
 function setLang(l){
   LANG=l;try{localStorage.setItem("spinT_lang",l);}catch(e){}
   document.documentElement.lang=l;
   document.querySelectorAll(".langBtn").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));
-  applyStaticLang();renderAdvice();buildViewTabs();newQuestion();
+  applyStaticLang();renderAdvice();renderGuide();renderProfileSelect();buildViewTabs();newQuestion();
   if(document.getElementById("hmDetails").open)hmRender();
   if(document.getElementById("rbDetails").open&&document.getElementById("rbGrid").children.length){rbBuildActionTabs();rbRender();}
 }
