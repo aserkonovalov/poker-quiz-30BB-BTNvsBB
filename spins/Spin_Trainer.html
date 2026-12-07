@@ -20,7 +20,7 @@
   .tabs{display:flex;gap:6px;flex-wrap:wrap}
   .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px;touch-action:manipulation}
   .tab.active{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
-  .posbar{display:flex;gap:8px;margin-bottom:16px}
+  .posbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   .postab{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:13px 8px;border-radius:11px;cursor:pointer;font-weight:800;font-size:16px;letter-spacing:.5px;touch-action:manipulation;text-align:center}
   .postab.active{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
@@ -135,6 +135,8 @@
     <button class="postab active" data-pos="BTN">BTN</button>
     <button class="postab" data-pos="SB">SB</button>
     <button class="postab" data-pos="BB">BB</button>
+    <button class="postab" data-pos="SBL">SB limp</button>
+    <button class="postab" data-pos="BBL">BB MWP</button>
     <button class="postab" data-pos="MIX">Mix</button>
   </div>
 
@@ -195,6 +197,8 @@
           <button class="postab active" data-hmpos="BTN">BTN</button>
           <button class="postab" data-hmpos="SB">SB</button>
           <button class="postab" data-hmpos="BB">BB</button>
+          <button class="postab" data-hmpos="SBL">SB limp</button>
+          <button class="postab" data-hmpos="BBL">BB MWP</button>
         </div>
         <div class="tabs" id="hmDepthTabs">
           <button class="tab active" data-hmd="25">25 BB</button>
@@ -218,6 +222,8 @@
           <button class="postab active" data-rbpos="BTN">BTN</button>
           <button class="postab" data-rbpos="SB">SB</button>
           <button class="postab" data-rbpos="BB">BB</button>
+          <button class="postab" data-rbpos="SBL">SB limp</button>
+          <button class="postab" data-rbpos="BBL">BB MWP</button>
         </div>
         <div class="tabs" id="rbDepthTabs">
           <button class="tab active" data-rbd="25">25 BB</button>
@@ -349,7 +355,7 @@ function parseKey(k){const [pos,depth,hand]=k.split("|");return {pos,depth,hand}
 function isMastered(pos,d,h){const s=STATS[statKey(pos,d,h)];return s&&s.streak>=3;}
 
 function depthsInPlay(){return depthMode==="mix"?["25","15","10"]:[depthMode];}
-function positionsInPlay(){return posMode==="MIX"?["BTN","SB","BB"]:[posMode];}
+function positionsInPlay(){return posMode==="MIX"?["BTN","SB","BB","SBL","BBL"]:[posMode];}
 function isMixed(pos,d,h){
   const dd=getRangeData(pos,d);if(!dd||!dd[h])return false;
   return Math.max(...Object.values(dd[h].p))<MIX_HI;
@@ -358,6 +364,7 @@ function getRangeData(pos,d){
   if(pos==="BTN")return btnOpenData(d);
   if(pos==="SB")return sbData(d);
   if(pos==="BB")return bbData(d);
+  if(pos==="SBL"||pos==="BBL")return limpData(pos,d);
   return null;
 }
 function getAction(pos,d,h){const dd=getRangeData(pos,d);return dd&&dd[h]?dd[h].a:null;}
@@ -427,7 +434,7 @@ function showWhy(){
   if(w){el.innerHTML="\ud83d\udca1 "+w;el.style.display="block";}else{el.style.display="none";}
 }
 
-const SPOT_DESC={BTN:"On the <b>Button</b>, first in",SB:"In the <b>SB</b>, BTN folds",BB:"In the <b>BB</b>, SB limps"};
+const SPOT_DESC={BTN:"On the <b>Button</b>, first in",SB:"In the <b>SB</b>, BTN folds",BB:"In the <b>BB</b>, SB limps",SBL:"In the <b>SB</b>, BTN <b>limps</b>",BBL:"In the <b>BB</b>, SB &amp; BTN <b>limp</b> (multiway)"};
 
 /* ---- Mnemonics: a one-line "why" rule per hand, derived from hand class + depth + correct action ---- */
 const RANKVAL={A:14,K:13,Q:12,J:11,T:10,9:9,8:8,7:7,6:6,5:5,4:4,3:3,2:2};
@@ -438,6 +445,7 @@ function handClass(h){
 }
 function mnemonic(pos,d,h){
   const a=getAction(pos,d,h);if(!a)return "";
+  if(pos==="SBL"||pos==="BBL")return limpMnemonic(pos,d,a);
   const c=handClass(h);
   /* generic depth principle */
   const depthRule={"25":"25BB: raise-or-fold, never jam.","15":"15BB: raise your value, jam the awkward middling hands.","10":"10BB: jam-heavy \u2014 most playable hands shove."}[d];
@@ -527,11 +535,12 @@ function getColorMap(pos){
 }
 function showMatrixForPos(pos,depth,hand){
   const dd=getRangeData(pos,depth);if(!dd)return;
-  const cm=getColorMap(pos);
+  const cm=(pos==="SBL"||pos==="BBL")?LIMP_CHARTS[limpKey(pos,depth)].colors:getColorMap(pos);
   document.getElementById("mxCaption").innerHTML=pos+" strategy \u2014 "+depth+"BB";
   const lg=Object.entries(cm).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
   document.getElementById("mxLegend").innerHTML=lg;
   buildMatrix(document.getElementById("matrix"),h=>dd[h]?dd[h].a:"Fold",cm,null,hand);
+  if(pos==="SBL"||pos==="BBL")document.getElementById("mxCaption").innerHTML=LIMP_CHARTS[limpKey(pos,depth)].title;
   document.getElementById("matrixWrap").classList.add("show");
 }
 /* show the call-vs-jam chart (Call/Fold/NA) with the current hand highlighted */
@@ -678,6 +687,7 @@ function newQuestion(){
   if(curPos==="BTN"){setButtons(btnOpenActions(curDepth),answerBTN,a=>({Fold:"fold",Open:"open",Push:"push"}[a]||""));}
   else if(curPos==="SB"){setButtons(sbActions(curDepth),answerSB,a=>sbBtnClass(a,curDepth));}
   else if(curPos==="BB"){setButtons(bbActions(curDepth),answerBB,a=>bbBtnClass(a,curDepth));}
+  else if(curPos==="SBL"||curPos==="BBL"){document.getElementById("qtitle").innerHTML="What&rsquo;s your action? (AI = all-in)";setButtons(limpActions(curPos,curDepth).map(limpLabel),answerLimp,a=>LIMP_CLS[limpKeyFromLabel(a)]||"");}
   qStartTime=Date.now();startSpeedTimer();
 }
 
@@ -722,6 +732,37 @@ const LIMP_CHARTS={
 };
 Object.values(LIMP_CHARTS).forEach(c=>{c.map={};Object.keys(c.sets).forEach(k=>c.sets[k].split(" ").forEach(h=>{c.map[h]=k;}));});
 function limpAct(k){const c=LIMP_CHARTS[k],m=c.map,df=c.def||"Call";return h=>m[h]||df;}
+const LIMP_CACHE={};
+function limpKey(pos,d){return (pos==="SBL"?"SB":"BB")+d;}
+function limpData(pos,d){
+  const k=limpKey(pos,d);if(!LIMP_CHARTS[k])return null;
+  if(!LIMP_CACHE[k]){const f=limpAct(k),o={};allHands().forEach(h=>{const a=f(h);const p={};p[a]=100;o[h]={a:a,p:p};});LIMP_CACHE[k]=o;}
+  return LIMP_CACHE[k];
+}
+const POSNAME={SBL:"SB vs BTN limp",BBL:"BB MWP limp"};
+function posName(p){return POSNAME[p]||p;}
+const LIMP_LABEL={"3x raise / call vs all-in":"3x, call AI","3x raise / fold vs all-in":"3x, fold AI"};
+const LIMP_CLS={"3x raise / call vs all-in":"raisejam","3x raise / fold vs all-in":"raisesmall","All-in":"push","Call":"call","Check":"check","Fold":"fold"};
+function limpLabel(k){return LIMP_LABEL[k]||k;}
+function limpKeyFromLabel(l){for(const k in LIMP_LABEL)if(LIMP_LABEL[k]===l)return k;return l;}
+function limpActions(pos,d){return Object.keys(LIMP_CHARTS[limpKey(pos,d)].colors);}
+function limpMnemonic(pos,d,a){
+  const who=pos==="SBL"?"SB vs BTN limp":"BB in a limped pot (MWP)";
+  const r={"3x raise / call vs all-in":"premium: raise 3x, and call if shoved on.","3x raise / fold vs all-in":"raise 3x for value, but fold to a shove.","All-in":"shove: strong enough to jam for fold equity.","Call":"complete/call: playable, not worth a raise.","Check":"check and see the flop for free.","Fold":"fold: too weak to continue."};
+  return who+" "+d+"BB: "+(r[a]||"");
+}
+function answerLimp(label){
+  if(answered)return;answered=true;stopSpeedTimer();
+  const choice=limpKeyFromLabel(label);
+  const e=getRangeData(curPos,curDepth)[cur],correct=e.a;total++;
+  if(choice===correct){
+    score++;streak++;markResult(true);flash("Correct: "+limpLabel(correct),true);
+    showWhy();updateStats();afterResolved(true);
+  }else{
+    streak=0;markResult(false);flash("Wrong: "+cur+" @ "+curDepth+"BB is "+limpLabel(correct)+" (you picked "+label+")",false);
+    showMatrixForPos(curPos,curDepth,cur);showWhy();updateStats();afterResolved(false);
+  }
+}
 let viewPos="BTN";
 function viewTabsFor(pos){
   const tabs=[];
@@ -828,6 +869,7 @@ function rbActionsFor(pos,d){
   if(pos==="BTN")return btnOpenActions(d).filter(a=>a!=="Fold").map(a=>({key:a,label:a==="Open"?"Open":(a==="Push"?"Push":a)}));
   if(pos==="SB")return sbActions(d).filter(a=>sbActionKey(a,d)!=="Fold").map(a=>({key:sbActionKey(a,d),label:a}));
   if(pos==="BB")return bbActions(d).filter(a=>a!=="Check").map(a=>({key:bbActionKey(a,d),label:a}));
+  if(pos==="SBL"||pos==="BBL")return limpActions(pos,d).filter(k=>k!=="Fold"&&k!=="Check").map(k=>({key:k,label:limpLabel(k)}));
   return [];
 }
 function rbBuildActionTabs(){
@@ -851,7 +893,7 @@ function rbRender(){
   const g=document.getElementById("rbGrid");g.innerHTML="";
   const acts=rbActionsFor(rbPos,rbDepth);
   const lbl=(acts.find(a=>a.key===rbAction)||{}).label||rbAction||"\u2014";
-  document.getElementById("rbPrompt").innerHTML="Drag to paint every hand you'd <b>"+lbl+"</b> \u2014 "+rbPos+" "+rbDepth+"BB";
+  document.getElementById("rbPrompt").innerHTML="Drag to paint every hand you'd <b>"+lbl+"</b> \u2014 "+posName(rbPos)+" "+rbDepth+"BB";
   document.getElementById("rbFeedback").textContent="";document.getElementById("rbResult").textContent="";
   document.getElementById("rbLegend").innerHTML="";
   for(let r=0;r<13;r++)for(let c=0;c<13;c++){
@@ -924,7 +966,7 @@ function hmRender(){
   }
   const masterPct=Math.round(100*mastered/cells);
   document.getElementById("hmSummary").innerHTML=
-    "<b>"+hmPos+" "+hmDepth+"BB</b> \u2014 seen "+seen+"/169 \u00b7 <b>mastered "+mastered+"/169 ("+masterPct+"%)</b> \u00b7 due now: "+
+    "<b>"+posName(hmPos)+" "+hmDepth+"BB</b> \u2014 seen "+seen+"/169 \u00b7 <b>mastered "+mastered+"/169 ("+masterPct+"%)</b> \u00b7 due now: "+
     allHands().filter(h=>isDue(hmPos,hmDepth,h)&&STATS[statKey(hmPos,hmDepth,h)]).length;
   document.getElementById("hmLegend").innerHTML=
     '<span><i class="sw" style="background:hsl(0,70%,45%)"></i>low acc</span>'+
