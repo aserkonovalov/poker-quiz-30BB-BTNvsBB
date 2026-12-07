@@ -226,8 +226,7 @@
       <span class="lbl">Drill mode</span>
       <div class="tabs" id="modeTabs">
         <button class="tab active" data-m="all">All hands</button>
-        <button class="tab" data-m="srs">Due (spaced)</button>
-        <button class="tab" data-m="mixed">Mixed cells only</button>
+        <button class="tab" data-m="mixed">Complex cases only</button>
         <button class="tab" data-m="miss">Repeat my misses</button>
       </div>
     </div>
@@ -332,35 +331,34 @@ let LANG=(function(){try{return localStorage.getItem("spinT_lang")||"en";}catch(
 const FR={
   /* actions */
   "Fold":"Se coucher","Call":"Suivre","Check":"Parole","Open":"Ouvrir","Push":"Tapis","All-in":"Tapis","Jam":"Tapis",
-  "Raise":"Relance","Raise 3":"Relance 3","Raise 2.25":"Relance 2.25","Raise 2":"Relance 2","Raise 25":"Relance 25","Raise 15":"Relance 15","Raise 10":"Relance 10",
+  "Raise":"Relance","Raise 3":"Relance 3","Raise 2.25":"Relance 2,25","Raise 2":"Relance 2","Raise 25":"Relance 25","Raise 15":"Relance 15","Raise 10":"Relance 10",
   "RaiseSmall":"Relance","RaiseJam":"Tapis","RaiseMid":"Grosse relance","NA":"N/A","N/A":"N/A",
-  "3x, call AI":"3x, suivre tapis","3x, fold AI":"3x, coucher tapis",
+  "3x, call AI":"3x, suivre un tapis","3x, fold AI":"3x, coucher face au tapis",
   "3x raise / call vs all-in":"Relance 3x / suit un tapis","3x raise / fold vs all-in":"Relance 3x / se couche face à un tapis",
   /* section titles and static labels */
   "Total Pot":"Pot total","Pot":"Pot",
   "Advice of the day":"Conseil du jour","Show a full range chart":"Afficher un range complet","Drills":"Entraînement",
   "My progress — mastery heatmap":"Ma progression — carte de maîtrise",
   "Range builder — tap the whole range from memory":"Constructeur de range — retape tout le range de mémoire",
-  "Stack depth":"Stack effectif","Drill mode":"Mode d'entraînement","Mixed":"Mixte","All hands":"Toutes les mains",
-  "Due (spaced)":"À revoir (espacé)","Mixed cells only":"Cases mixtes seulement","Repeat my misses":"Refaire mes erreurs",
-  "Auto-advance on correct":"Passage auto si correct","Speed mode":"Mode rapide","Reset my progress":"Réinitialiser ma progression",
+  "Stack depth":"Profondeur de stack","Drill mode":"Type d'entraînement","Mixed":"Mixte","All hands":"Toutes les mains",
+  "Complex cases only":"Cas complexes seulement","Repeat my misses":"Refaire mes erreurs",
+  "Auto-advance on correct":"Suite auto si bonne réponse","Speed mode":"Mode rapide","Reset my progress":"Réinitialiser ma progression",
   "Pick a spot, then tap every hand you'd play that action":"Choisis un spot, puis touche chaque main que tu jouerais avec cette action",
   "Check my range":"Vérifier mon range","Next hand →":"Main suivante →","Player":"Joueur","+ New":"+ Nouveau",
   "Score":"Score","Streak":"Série","Acc":"Préc.","Misses":"Erreurs","Effective stack:":"Stack effectif :","Mix":"Mixte",
-  "What’s your action?":"Ton action ?","What’s your action? (AI = all-in)":"Ton action ? (AI = tapis)",
+  "What’s your action?":"Ton action ?","What’s your action? (AI = all-in)":"Ton action ?",
   "No misses yet — play some hands first.":"Aucune erreur pour l'instant — joue quelques mains d'abord.",
-  "🎉 Nothing due right now — come back later, or switch to All hands.":"🎉 Rien à revoir pour l'instant — reviens plus tard ou passe à Toutes les mains.",
-  "No mixed cells at this selection.":"Aucune case mixte pour cette sélection.",
+  "No complex cases at this selection.":"Aucun cas complexe pour cette sélection.",
   "Effective stack: <b>{d}</b> BB":"Stack effectif : <b>{d}</b> BB",
   /* spots */
-  "On the <b>Button</b>, first in":"Au <b>Bouton</b>, premier à parler","In the <b>SB</b>, BTN folds":"En <b>SB</b>, le BTN se couche",
+  "On the <b>Button</b>, first in":"Au <b>Bouton</b>, premier à entrer dans le pot","In the <b>SB</b>, BTN folds":"En <b>SB</b>, le BTN se couche",
   "In the <b>BB</b>, SB limps":"En <b>BB</b>, la SB limpe","In the <b>SB</b>, BTN <b>limps</b>":"En <b>SB</b>, le BTN <b>limpe</b>",
   "In the <b>BB</b>, SB &amp; BTN <b>limp</b> (multiway)":"En <b>BB</b>, SB et BTN <b>limpent</b> (multiway)",
   "SB vs BTN limp":"SB vs limp BTN","BB MWP limp":"BB MWP limp",
   "OPEN":"OUVERTURE","CALL vs JAM":"SUIVRE vs TAPIS","vs SB limp":"vs limp SB","vs BTN limp":"vs limp BTN","MWP Limp|Limp":"MWP Limp|Limp",
   "SB vs BU limp, 16-25bb":"SB vs limp BU, 16-25bb","SB vs BU limp, 15bb":"SB vs limp BU, 15bb","SB vs BU limp, 10bb":"SB vs limp BU, 10bb",
   /* warning */
-  "Warning: Not solver-approved charts, as the solver does not limp.":"Attention : charts non validés par un solveur, car le solveur ne limpe pas.",
+  "Warning: Not solver-approved charts, as the solver does not limp.":"Attention : ranges non validés par un solveur, car le solveur ne limpe pas.",
   /* feedback */
   "⏱ Time! {h} @ {d}BB is {a}":"⏱ Temps écoulé ! {h} @ {d}BB : {a}",
   "{pos} strategy — {d}BB":"Stratégie {pos} — {d}BB",
@@ -379,7 +377,7 @@ const FR={
   "10BB: jam-heavy — most playable hands shove.":"10BB : surtout du tapis — la plupart des mains jouables font tapis.",
   "BTN {d}BB open. {r} Suited runs deeper than its offsuit twin.":"BTN {d}BB ouverture. {r} La main assortie va plus loin que sa jumelle dépareillée.",
   "BTN {d}BB jam. Short-stack value & blockers shove rather than min-raise.":"BTN {d}BB tapis. Valeur à stack court et bloqueurs : tapis plutôt que min-relance.",
-  "BTN {d}BB fold. Below the opening threshold — offsuit junk & weak suited gaps.":"BTN {d}BB : se coucher. Sous le seuil d'ouverture — mains dépareillées faibles et mains assorties à trous faibles.",
+  "BTN {d}BB fold. Below the opening threshold — offsuit junk & weak suited gaps.":"BTN {d}BB : se coucher. Sous le seuil d'ouverture — mains dépareillées sans valeur et petites mains assorties à trous.",
   "SB vs BB (BTN folded). Call to keep BB's weak range in & realize equity cheaply.":"SB vs BB (BTN s'est couché). Suis pour garder le range faible de la BB et réaliser ton equity à moindre coût.",
   "SB raise ({s}). Value & semi-bluffs that want a bigger pot vs BB.":"SB relance ({s}). Valeur et semi-bluffs qui veulent un plus gros pot face à la BB.",
   "SB jam. Too strong/awkward to min-raise — shove for value + fold equity.":"SB tapis. Trop fort ou trop délicat pour une min-relance — tapis pour la valeur et la fold equity.",
@@ -393,7 +391,7 @@ const FR={
   "premium: raise 3x, and call if shoved on.":"premium : relance 3x, et suis si on te fait tapis.",
   "raise 3x for value, but fold to a shove.":"relance 3x pour la valeur, mais couche face à un tapis.",
   "shove: strong enough to jam for fold equity.":"tapis : assez fort pour pousser avec de la fold equity.",
-  "complete/call: playable, not worth a raise.":"complète/suis : jouable, ne mérite pas une relance.",
+  "complete/call: playable, not worth a raise.":"complète / suis : jouable, ne mérite pas une relance.",
   "check and see the flop for free.":"parole et vois le flop gratuitement.",
   "fold: too weak to continue.":"couche : trop faible pour continuer.",
   "Mnemonics":"Aide-mémoire","(hover a hand for its rule)":"(survole une main pour voir sa règle)","source":"source",
@@ -406,11 +404,12 @@ const FR={
   "✓ Perfect range!":"✓ Range parfait !","{a}/{b} correct":"{a}/{b} corrects",
   "Hit <b>{a}</b> of {b} ({c}%) · missed {d} · {e} extra. Green=right, red=mistake.":"Trouvées <b>{a}</b> sur {b} ({c} %) · manquées {d} · {e} en trop. Vert = juste, rouge = erreur.",
   "correct":"juste","missed / extra":"manquée / en trop",
-  "<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b> · due now: {n}":"<b>{p} {d}BB</b> — vues {s}/169 · <b>maîtrisées {m}/169 ({c} %)</b> · à revoir maintenant : {n}",
+  "<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b>":"<b>{p} {d}BB</b> — vues {s}/169 · <b>maîtrisées {m}/169 ({c} %)</b>",
   "low acc":"précision basse","mid":"moyenne","high":"haute","unseen":"non vue","mastered = 3+ correct in a row":"maîtrisée = 3+ bonnes réponses d'affilée",
   "Reset all your progress stats? This cannot be undone.":"Réinitialiser toutes tes statistiques de progression ? Action irréversible.",
-  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode plein écran","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour"
+  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode entraînement","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour"
 };
+function nf(x){const s=String(x);return LANG==="fr"?s.replace(".",","):s;}
 function tr(k,v){let s=(LANG==="fr"&&FR[k]!==undefined)?FR[k]:k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s;}
 /* translate static HTML text nodes (originals are remembered so EN can be restored) */
 function applyStaticLang(){
@@ -441,13 +440,13 @@ function comboSummary(getAct,order,passive){
   allHands().forEach(h=>{const a=getAct(h);if(a==null||a==="NA"){na+=handCombos(h);return;}tally[a]=(tally[a]||0)+handCombos(h);});
   const base=TOTAL; /* always % of the full 1326 so numbers sum with NA */
   const keys=order?order.filter(k=>tally[k]):Object.keys(tally);
-  const parts=keys.map(k=>tr(k)+" "+(100*tally[k]/base).toFixed(1)+"%");
-  if(na>0)parts.push(tr("N/A")+" "+(100*na/base).toFixed(1)+"%");
+  const parts=keys.map(k=>tr(k)+" "+nf((100*tally[k]/base).toFixed(1))+"%");
+  if(na>0)parts.push(tr("N/A")+" "+nf((100*na/base).toFixed(1))+"%");
   /* "played" = non-passive combos (passive is Fold for open/SB, Check for BB,
      Fold for call charts; N/A is excluded from the base there). */
   let played=0,pbase=base-na;
   Object.keys(tally).forEach(k=>{if(k!==passive)played+=tally[k];});
-  const pct=pbase?(100*played/pbase).toFixed(1):"0.0";
+  const pct=nf(pbase?(100*played/pbase).toFixed(1):"0.0");
   return {line:parts.join("  ·  "), played:pct, passive:passive};
 }
 /* ---- Profiles: namespace all storage per user so several people can share
@@ -520,7 +519,6 @@ function recordResult(pos,d,h,wasCorrect,ms){
   if(ms)s.lastMs=ms;
   saveStats();
 }
-function isDue(pos,d,h){const s=STATS[statKey(pos,d,h)];return !s||(s.due||0)<=Date.now();}
 /* a hand is "missed/due" if its most recent answer was wrong, i.e. streak===0 && wrong>0 */
 function missKeys(){return Object.keys(STATS).filter(k=>STATS[k].wrong>0&&STATS[k].streak===0);}
 function parseKey(k){const [pos,depth,hand]=k.split("|");return {pos,depth,hand};}
@@ -576,26 +574,14 @@ function pickQuestion(){
     if(!mk.length)return null;
     return parseKey(mk[Math.floor(Math.random()*mk.length)]);
   }
-  if(drillMode==="srs"){
-    /* serve due cards: unseen (box 0, due 0) and anything past its due time,
-       prioritizing the most overdue; light randomness among the top few. */
-    const now=Date.now();
-    const due=fullPool().filter(q=>isDue(q.pos,q.depth,q.hand));
-    if(!due.length)return null;
-    due.sort((a,b)=>{const sa=STATS[statKey(a.pos,a.depth,a.hand)],sb=STATS[statKey(b.pos,b.depth,b.hand)];
-      return ((sa&&sa.due)||0)-((sb&&sb.due)||0);});
-    const topN=due.slice(0,Math.min(8,due.length));
-    return topN[Math.floor(Math.random()*topN.length)];
-  }
   if(drillMode==="mixed"){const p=mixedPool();return weightedPick(p);}
   return weightedPick(fullPool());
 }
-function dueCount(){const now=Date.now();return fullPool().filter(q=>isDue(q.pos,q.depth,q.hand)).length;}
 
 /* ---- UI ---- */
 let LAST_ERR=false;
 function flash(msg,good){LAST_ERR=!good;const fb=document.getElementById("feedback");fb.textContent=msg;fb.className="feedback "+(good?"good":"bad");}
-function showPcts(p){document.getElementById("pcts").textContent=Object.entries(p).filter(([k,v])=>v>0).map(([k,v])=>tr(k)+" "+v+"%").join("  \u00b7  ");}
+function showPcts(p){document.getElementById("pcts").textContent=Object.entries(p).filter(([k,v])=>v>0).map(([k,v])=>tr(k)+" "+nf(v)+"%").join("  \u00b7  ");}
 /* record a main-question result into persistent stats; returns elapsed ms */
 function markResult(wasCorrect){
   const ms=qStartTime?(Date.now()-qStartTime):0;
@@ -843,10 +829,9 @@ function newQuestion(){
     document.getElementById("feedback").textContent="";document.getElementById("pcts").textContent="";
     document.getElementById("qtitle").textContent="";document.getElementById("nextBtn").style.display="none";document.getElementById("drillWarn").style.display="none";
     document.getElementById("matrixWrap").classList.remove("show","err");
-    empty.style.display=(drillMode==="miss"||drillMode==="srs")?"block":"none";
+    empty.style.display=(drillMode==="miss")?"block":"none";
     if(drillMode==="miss")empty.textContent=tr("No misses yet — play some hands first.");
-    if(drillMode==="srs")empty.textContent=tr("🎉 Nothing due right now — come back later, or switch to All hands.");
-    if(drillMode==="mixed"){empty.style.display="block";empty.textContent=tr("No mixed cells at this selection.");}
+    if(drillMode==="mixed"){empty.style.display="block";empty.textContent=tr("No complex cases at this selection.");}
     document.getElementById("drillTable").innerHTML="";stopSpeedTimer();
     return;
   }
@@ -1028,7 +1013,7 @@ function heroCards(h){
   const ss=suited?[HERO_SUITS[0],HERO_SUITS[0]]:[HERO_SUITS[0],HERO_SUITS[1]];
   return [h[0],h[1]].map((r,i)=>({r:r==="T"?"10":r,s:ss[i],red:ss[i]==="♥"||ss[i]==="♦"}));
 }
-function ptFmt(n){return String(Math.round(n*100)/100);}
+function ptFmt(n){return nf(Math.round(n*100)/100);}
 /* spot: BTN | SB | BB | SBL | BBL | BTNcall | SBcall | BBcall ; dep: stack in BB ; who: jamming seat for *call spots */
 function tableSpec(spot,dep,who){
   const d=parseFloat(dep);
@@ -1197,12 +1182,12 @@ function hmRender(){
     const cell=document.createElement("div");cell.className="cell";
     cell.style.background=accColor(s);
     cell.textContent=h;cell.style.color=(s&&s.seen)?"#0b0d12":"#6b7280";
-    if(s&&s.seen){seen++;if(s.streak>=3)mastered++;cell.title=h+": "+s.correct+"/"+s.seen+(s.box!==undefined?" (box "+s.box+")":"");}
+    if(s&&s.seen){seen++;if(s.streak>=3)mastered++;cell.title=h+": "+s.correct+"/"+s.seen;}
     g.appendChild(cell);
   }
   const masterPct=Math.round(100*mastered/cells);
   document.getElementById("hmSummary").innerHTML=
-    tr("<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b> · due now: {n}",{p:posName(hmPos),d:hmDepth,s:seen,m:mastered,c:masterPct,n:allHands().filter(h=>isDue(hmPos,hmDepth,h)&&STATS[statKey(hmPos,hmDepth,h)]).length});
+    tr("<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b>",{p:posName(hmPos),d:hmDepth,s:seen,m:mastered,c:masterPct});
   document.getElementById("hmLegend").innerHTML=
     '<span><i class="sw" style="background:hsl(0,70%,45%)"></i>'+tr("low acc")+'</span>'+
     '<span><i class="sw" style="background:hsl(60,70%,45%)"></i>'+tr("mid")+'</span>'+
