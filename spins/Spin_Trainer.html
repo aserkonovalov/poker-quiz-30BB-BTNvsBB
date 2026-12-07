@@ -132,16 +132,49 @@
   .pt-total b{color:var(--accent)}
   .pt-pot{position:absolute;left:50%;top:55%;transform:translateX(-50%);color:rgba(255,255,255,.4);font-size:1.2em;font-weight:600;white-space:nowrap}
   .drillTools{display:flex;gap:8px;margin:8px 0 0}
-  body.drillsOnly .wrap>.card:not(#drillsCard){display:none}
-  body.drillsOnly #drillNewWin{display:none}
-  body:not(.drillsOnly) #drillBack{display:none}
+  body:not(.drillsMode) #drillBack,body:not(.drillsMode) #drillSettings,body:not(.drillsMode) #dmStart,body:not(.drillsMode) #mxClose{display:none}
+  body.drillsMode #drillNewWin{display:none}
+  body.drillsMode .wrap>.card:not(#drillsCard){display:none}
+  body.drillsMode #drillsCard summary{display:none}
+  body.drillsMode.dmSetup #drillSettings{display:none}
+  body.drillsMode:not(.dmSetup) .dmSel{display:none}
+  body.dmSetup #drillTable,body.dmSetup #handLabel,body.dmSetup #depthLine,body.dmSetup #drillWarn,body.dmSetup #qtitle,body.dmSetup #answerBtns,body.dmSetup #feedback,body.dmSetup #whyLine,body.dmSetup #pcts,body.dmSetup #emptyMiss,body.dmSetup #nextBtn,body.dmSetup #matrixWrap,body.dmSetup .speedWrap{display:none!important}
+  body.drillsMode #matrixWrap{display:none!important}
+  body.drillsMode #matrixWrap.show.err{display:flex!important;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px;margin:0}
+  body.drillsMode #matrixWrap .mxBox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:560px;max-height:96vh;overflow:auto}
+  /* ---- Mobile / touch ---- */
+  @media (pointer:coarse),(max-width:480px){
+    .profBtn{min-height:40px;padding:8px 14px}
+    #profSelect{min-height:40px}
+    .tab{min-height:44px}
+    .postab{min-height:48px}
+    .switch{min-height:44px}
+    .rbCell,.cell{font-size:clamp(8.5px,2.7vw,11px)}
+  }
+  /* ---- Drills mode: slim header, no language/new-player controls, drill fits one phone screen ---- */
+  body.drillsMode #langWrap,body.drillsMode #profNew,body.drillsMode .profLbl,body.drillsMode header h1{display:none}
+  body.drillsMode header{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top))}
+  body.drillsMode header .stat{width:auto;flex:1;justify-content:flex-end;gap:10px;font-size:12px;flex-wrap:nowrap}
+  body.drillsMode .wrap{padding:6px}
+  body.drillsMode #drillsCard{padding:4px;margin:0;border:0;background:transparent}
+  body.drillsMode #drillsCard details{margin:0;padding:0;border:0;background:transparent}
+  body.drillsMode .drillTools{margin:0 0 6px}
+  body.drillsMode .drillTools .profBtn{min-height:44px}
+  body.drillsMode:not(.dmSetup) .pt{--ptw:min(calc(100vw - 20px),calc((100dvh - 400px) * .909),340px);width:max(220px,var(--ptw));font-size:max(8px,calc(var(--ptw) * .035));margin:2px auto 4px}
+  body.drillsMode:not(.dmSetup) #handLabel{font-size:clamp(28px,9vw,40px);margin:0;line-height:1.1}
+  body.drillsMode:not(.dmSetup) .depthline{margin-bottom:4px;font-size:13px}
+  body.drillsMode:not(.dmSetup) .qtitle{margin:0 0 6px}
+  body.drillsMode:not(.dmSetup) .feedback{margin-top:8px;min-height:20px}
+  body.drillsMode:not(.dmSetup) .ab{padding:12px 4px;min-height:48px}
+  body.drillsMode:not(.dmSetup) #nextBtn{position:sticky;bottom:8px;z-index:5;margin-top:8px;max-width:100%}
+  body.drillsMode #matrixWrap .mxBox{max-height:96vh;max-height:calc(100dvh - 28px)}
 </style>
 </head>
 <body>
 <header>
   <h1>&#9824; Spin &amp; Go Trainer</h1>
   <div class="profWrap"><span class="profLbl">Player</span><select id="profSelect"></select><button id="profNew" class="profBtn">+ New</button></div>
-  <div class="profWrap"><button class="profBtn langBtn" data-lang="en">EN</button><button class="profBtn langBtn" data-lang="fr">FR</button></div>
+  <div class="profWrap" id="langWrap"><button class="profBtn langBtn" data-lang="en">EN</button><button class="profBtn langBtn" data-lang="fr">FR</button></div>
   <div class="stat"><span>Score <b id="score">0</b>/<b id="total">0</b></span><span>Streak <b id="streak">0</b></span><span>Acc <b id="acc">&mdash;</b></span><span>Misses <b id="missN">0</b></span></div>
 </header>
 <div class="wrap">
@@ -171,8 +204,8 @@
   <div class="card" id="drillsCard">
     <details open id="drillsDetails">
       <summary>Drills</summary>
-      <div class="drillTools"><button class="profBtn" id="drillNewWin">↗ New window</button><button class="profBtn" id="drillBack">← Back</button></div>
-  <div class="posbar" id="drillPosBar" style="margin-top:12px">
+      <div class="drillTools"><button class="profBtn" id="drillNewWin">Drills mode</button><button class="profBtn" id="drillBack">← Back</button><button class="profBtn" id="drillSettings">⚙ Settings</button></div>
+  <div class="posbar dmSel" id="drillPosBar" style="margin-top:12px">
     <button class="postab active" data-pos="BTN">BTN</button>
     <button class="postab" data-pos="SB">SB</button>
     <button class="postab" data-pos="BB">BB</button>
@@ -180,7 +213,7 @@
   </div>
 
   <div id="trainerCard">
-    <div class="modeRow">
+    <div class="modeRow dmSel">
       <span class="lbl">Stack depth</span>
       <div class="tabs" id="depthTabs">
         <button class="tab" data-d="25">25 BB</button>
@@ -189,7 +222,7 @@
         <button class="tab active" data-d="mix">Mixed</button>
       </div>
     </div>
-    <div class="modeRow">
+    <div class="modeRow dmSel">
       <span class="lbl">Drill mode</span>
       <div class="tabs" id="modeTabs">
         <button class="tab active" data-m="all">All hands</button>
@@ -198,7 +231,7 @@
         <button class="tab" data-m="miss">Repeat my misses</button>
       </div>
     </div>
-    <div class="modeRow settingsRow">
+    <div class="modeRow settingsRow dmSel">
       <label class="switch"><input type="checkbox" id="autoAdvance"><span class="track"><span class="knob"></span></span><span>Auto-advance on correct</span></label>
       <label class="switch"><input type="checkbox" id="speedToggle"><span class="track"><span class="knob"></span></span><span>Speed mode</span></label>
       <div class="tabs" id="speedTabs">
@@ -208,6 +241,7 @@
       </div>
     </div>
 
+    <button class="next dmSel" id="dmStart">▶ Start</button>
     <div class="speedWrap"><div class="speedBar" id="speedBar"></div></div>
     <div id="drillTable"></div>
     <div class="hand" id="handLabel">&mdash;&mdash;</div>
@@ -222,11 +256,12 @@
     <div class="emptyMiss" id="emptyMiss" style="display:none">No misses yet &mdash; play some hands first.</div>
     <button class="next" id="nextBtn" style="display:none">Next hand &rarr;</button>
 
-    <div class="matrixWrap" id="matrixWrap">
+    <div class="matrixWrap" id="matrixWrap"><div class="mxBox">
       <div class="mini" id="mxCaption"></div>
       <div class="matrix" id="matrix"></div>
       <div class="legend" id="mxLegend"></div>
-    </div>
+      <button class="next" id="mxClose" style="margin-top:12px">Close</button>
+    </div></div>
   </div>
     </details>
   </div>
@@ -374,7 +409,7 @@ const FR={
   "<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b> · due now: {n}":"<b>{p} {d}BB</b> — vues {s}/169 · <b>maîtrisées {m}/169 ({c} %)</b> · à revoir maintenant : {n}",
   "low acc":"précision basse","mid":"moyenne","high":"haute","unseen":"non vue","mastered = 3+ correct in a row":"maîtrisée = 3+ bonnes réponses d'affilée",
   "Reset all your progress stats? This cannot be undone.":"Réinitialiser toutes tes statistiques de progression ? Action irréversible.",
-  "New player name:":"Nom du nouveau joueur :","↗ New window":"↗ Nouvelle fenêtre","← Back":"← Retour"
+  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode plein écran","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour"
 };
 function tr(k,v){let s=(LANG==="fr"&&FR[k]!==undefined)?FR[k]:k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s;}
 /* translate static HTML text nodes (originals are remembered so EN can be restored) */
@@ -558,7 +593,8 @@ function pickQuestion(){
 function dueCount(){const now=Date.now();return fullPool().filter(q=>isDue(q.pos,q.depth,q.hand)).length;}
 
 /* ---- UI ---- */
-function flash(msg,good){const fb=document.getElementById("feedback");fb.textContent=msg;fb.className="feedback "+(good?"good":"bad");}
+let LAST_ERR=false;
+function flash(msg,good){LAST_ERR=!good;const fb=document.getElementById("feedback");fb.textContent=msg;fb.className="feedback "+(good?"good":"bad");}
 function showPcts(p){document.getElementById("pcts").textContent=Object.entries(p).filter(([k,v])=>v>0).map(([k,v])=>tr(k)+" "+v+"%").join("  \u00b7  ");}
 /* record a main-question result into persistent stats; returns elapsed ms */
 function markResult(wasCorrect){
@@ -677,7 +713,7 @@ function showMatrixForPos(pos,depth,hand){
   document.getElementById("mxLegend").innerHTML=lg;
   buildMatrix(document.getElementById("matrix"),h=>dd[h]?dd[h].a:"Fold",cm,null,hand);
   if(pos==="SBL"||pos==="BBL")document.getElementById("mxCaption").innerHTML=tr(LIMP_CHARTS[limpKey(pos,depth)].title);
-  document.getElementById("matrixWrap").classList.add("show");
+  document.getElementById("matrixWrap").classList.add("show");document.getElementById("matrixWrap").classList.toggle("err",LAST_ERR);
 }
 /* show the call-vs-jam chart (Call/Fold/NA) with the current hand highlighted */
 function showMatrixCall(chart,caption,hand){
@@ -685,7 +721,7 @@ function showMatrixCall(chart,caption,hand){
   const lg=Object.entries(C_BTN_CALL).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+tr(k)+'</span>').join("");
   document.getElementById("mxLegend").innerHTML=lg;
   buildMatrix(document.getElementById("matrix"),h=>chart[h]?chart[h].a:"NA",C_BTN_CALL,a=>a==="NA",hand);
-  document.getElementById("matrixWrap").classList.add("show");
+  document.getElementById("matrixWrap").classList.add("show");document.getElementById("matrixWrap").classList.toggle("err",LAST_ERR);
 }
 
 /* ---- BTN call follow-up ---- */
@@ -695,7 +731,7 @@ function liveCall(depth,who){const c=DATA.BTN.call&&DATA.BTN.call[depth]&&DATA.B
 function askCall(){
   phase="call";answered=false;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
-  document.getElementById("pcts").textContent="";document.getElementById("matrixWrap").classList.remove("show");
+  document.getElementById("pcts").textContent="";document.getElementById("matrixWrap").classList.remove("show","err");
   document.getElementById("qtitle").innerHTML=tr("You min-raised — opponent <b>jams</b>. Call?");
   const cd=DATA.BTN.call[curDepth];
   const bbE=cd.BB?cd.BB[cur]:null, sbE=cd.SB?cd.SB[cur]:null;
@@ -732,7 +768,7 @@ function liveRaiseCall(src,depth,who){const e=hasRaiseCall(src,depth,who)&&src[d
 function askRaiseCall(src,who){
   phase="call";answered=false;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
-  document.getElementById("pcts").textContent="";document.getElementById("matrixWrap").classList.remove("show");
+  document.getElementById("pcts").textContent="";document.getElementById("matrixWrap").classList.remove("show","err");
   document.getElementById("qtitle").innerHTML=tr("You raised — {w} <b>jams</b>. Call?",{w:who});
   const chart=src[curDepth][who];
   renderDrillTable((src===DATA.SB.call)?"SBcall":"BBcall",curDepth,who);
@@ -806,7 +842,7 @@ function newQuestion(){
     document.getElementById("handLabel").textContent="\u2014\u2014";document.getElementById("answerBtns").innerHTML="";
     document.getElementById("feedback").textContent="";document.getElementById("pcts").textContent="";
     document.getElementById("qtitle").textContent="";document.getElementById("nextBtn").style.display="none";document.getElementById("drillWarn").style.display="none";
-    document.getElementById("matrixWrap").classList.remove("show");
+    document.getElementById("matrixWrap").classList.remove("show","err");
     empty.style.display=(drillMode==="miss"||drillMode==="srs")?"block":"none";
     if(drillMode==="miss")empty.textContent=tr("No misses yet — play some hands first.");
     if(drillMode==="srs")empty.textContent=tr("🎉 Nothing due right now — come back later, or switch to All hands.");
@@ -820,13 +856,13 @@ function newQuestion(){
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("pcts").textContent="";document.getElementById("nextBtn").style.display="none";
   document.getElementById("whyLine").style.display="none";
-  document.getElementById("matrixWrap").classList.remove("show");
+  document.getElementById("matrixWrap").classList.remove("show","err");
   document.getElementById("qtitle").innerHTML=tr("What’s your action?");
   if(curPos==="BTN"){setButtons(btnOpenActions(curDepth),answerBTN,a=>({Fold:"fold",Open:"open",Push:"push"}[a]||""));}
   else if(curPos==="SB"){setButtons(sbActions(curDepth),answerSB,a=>sbBtnClass(a,curDepth));}
   else if(curPos==="BB"){setButtons(bbActions(curDepth),answerBB,a=>bbBtnClass(a,curDepth));}
   else if(curPos==="SBL"||curPos==="BBL"){document.getElementById("qtitle").innerHTML=tr("What’s your action? (AI = all-in)");setButtons(limpActions(curPos,curDepth).map(limpLabel),answerLimp,a=>LIMP_CLS[limpKeyFromLabel(a)]||"");}
-  qStartTime=Date.now();startSpeedTimer();
+  qStartTime=Date.now();if(!document.body.classList.contains("dmSetup"))startSpeedTimer();
 }
 
 /* ---- View charts ---- */
@@ -1240,15 +1276,33 @@ function renderAdvice(){
   const day=Math.floor(Date.now()/86400000),ti=day%list.length;
   list.forEach((tx,i)=>{const d=document.createElement("div");d.className="adv"+(i===ti?" today":"");d.textContent=tx;box.appendChild(d);});
 }
-/* ---- Drills in a separate window ---- */
-const DRILLS_ONLY=location.search.indexOf("view=drills")>=0;
-if(DRILLS_ONLY)document.body.classList.add("drillsOnly");
-function baseUrl(){return location.href.split("#")[0].split("?")[0];}
-document.getElementById("drillNewWin").onclick=function(){window.open(baseUrl()+"?view=drills","spinDrills","popup=yes,width=520,height=900");};
-document.getElementById("drillBack").onclick=function(){
-  if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}window.close();}
-  setTimeout(function(){location.href=baseUrl();},250);
-};
+/* ---- Drills mode: full-screen drill, setup screen first, error chart as a popup ---- */
+function drillsModeOn(){
+  document.body.classList.add("drillsMode","dmSetup");
+  stopSpeedTimer();window.scrollTo(0,0);
+  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(function(){});}catch(e){}
+}
+function drillsModeOff(){
+  document.body.classList.remove("drillsMode","dmSetup");
+  document.getElementById("matrixWrap").classList.remove("show","err");
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
+  newQuestion();
+}
+function drillsStart(){document.body.classList.remove("dmSetup");window.scrollTo(0,0);newQuestion();}
+function drillsSettings(){
+  stopSpeedTimer();
+  if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=null;}
+  if(callTimer){clearTimeout(callTimer);callTimer=null;}
+  document.getElementById("matrixWrap").classList.remove("show","err");
+  document.body.classList.add("dmSetup");window.scrollTo(0,0);
+}
+document.getElementById("drillNewWin").onclick=drillsModeOn;
+document.getElementById("drillBack").onclick=drillsModeOff;
+document.getElementById("drillSettings").onclick=drillsSettings;
+document.getElementById("dmStart").onclick=drillsStart;
+document.getElementById("mxClose").onclick=function(){document.getElementById("matrixWrap").classList.remove("show");};
+document.getElementById("matrixWrap").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
+if(location.search.indexOf("view=drills")>=0)drillsModeOn();
 /* keep progress in sync between windows (storage events fire in the OTHER window) */
 window.addEventListener("storage",function(e){
   if(e.key===profKey("stats")){
