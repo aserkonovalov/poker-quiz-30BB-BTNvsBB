@@ -99,12 +99,49 @@
   .advice .adv{padding:9px 12px;margin-bottom:6px;background:var(--panel2);border-left:3px solid var(--line);border-radius:8px;font-size:15px;line-height:1.4}
   .advice .adv.today{border-left-color:var(--accent);color:var(--ink);font-weight:600}
   .secHead{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:4px 0 8px}
+  .langBtn.active{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+  .warn{background:#3b2f10;border:1px solid #8a6d1f;color:#ffd34d;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.35;margin:8px 0}
+
+  /* ---- poker table ---- */
+  .pt{position:relative;width:100%;max-width:340px;aspect-ratio:10/11;margin:8px auto 14px;font-size:clamp(9px,3.2vw,12px);user-select:none}
+  .pt-felt{position:absolute;inset:0;border-radius:50%/38%;border:.9em solid #1a1a1c;box-shadow:0 0 0 3px #2c2c30,inset 0 0 3em rgba(0,0,0,.55);background:radial-gradient(ellipse at 50% 45%,#0f7a2a 0%,#0a5a1e 60%,#074515 100%)}
+  .pt-logo{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:7em;height:7em;border-radius:50%;background:url(riviera-logo.png) center/cover no-repeat,url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='82' font-size='92' text-anchor='middle' fill='%23965ad2' fill-opacity='.45'%3E♠%3C/text%3E%3C/svg%3E") center/cover no-repeat}
+  .pt-seat{position:absolute;display:flex;flex-direction:column;align-items:center;width:27%;z-index:2}
+  .pt-s1{left:3%;top:2%}.pt-s2{right:3%;top:2%}.pt-s0{left:50%;transform:translateX(-50%);bottom:1%}
+  .pt-seat.hero .pt-cards{margin-bottom:.35em}
+  .pt-seat.hero .pt-card{width:3.4em;height:4.7em}
+  .pt-cards{display:flex;justify-content:center;margin-bottom:-1em;position:relative}
+  .pt-card{width:2.9em;height:4em;border-radius:.4em;margin:0 -.15em;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .pt-card:first-child{transform:rotate(-6deg)}.pt-card:last-child{transform:rotate(6deg)}
+  .pt-card.back{background:repeating-linear-gradient(45deg,#7b3fa6 0 .5em,#8d52b8 .5em 1em)}
+  .pt-card.back.q{background:#0b0b0b;color:#fff;display:flex;align-items:center;justify-content:center}
+  .pt-card.back.q b{font-size:2.3em;font-weight:900;font-family:Arial Black,Arial,sans-serif;line-height:1}
+  .pt-card.face{background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+  .pt-card.face b{font-size:1.5em}.pt-card.face i{font-style:normal;font-size:1.3em}
+  .pt-card.face.red{color:#d0021b}
+  .pt-plate{position:relative;z-index:2;background:#1e2029;border:2px solid #2c313b;border-radius:.8em;padding:.35em .9em;text-align:center;min-width:6.5em;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .pt-pos{display:block;font-size:.95em;color:#aab0ba;font-weight:600}
+  .pt-stack{display:block;font-size:1.35em;font-weight:800;color:#fff;line-height:1.15}
+  .pt-seat.hero .pt-plate{border-color:#f0a81c}
+  .pt-seat.folded{opacity:.4}
+  .pt-dealer{position:absolute;right:-1.4em;bottom:.5em;width:1.9em;height:1.9em;border-radius:50%;background:#f1f1f1;color:#111;font-weight:800;font-size:.9em;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.5);z-index:3}
+  .pt-bet{position:absolute;display:flex;align-items:center;gap:.4em;background:rgba(0,35,15,.85);color:#fff;border-radius:999px;padding:.25em .8em .25em .4em;font-size:1.2em;z-index:1}
+  .pt-bet-s1{left:27%;top:30%}.pt-bet-s2{right:27%;top:30%}.pt-bet-s0{left:50%;transform:translateX(-50%);bottom:33%}
+  .pt-chip{width:1.4em;height:1.4em;border-radius:50%;background:radial-gradient(circle,#c8362e 38%,#fff 40%,#fff 52%,#c8362e 54%);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .pt-total{position:absolute;left:50%;top:41%;transform:translateX(-50%);background:rgba(0,30,15,.85);padding:.45em 1.1em;border-radius:999px;font-weight:700;font-size:1.25em;white-space:nowrap;z-index:1}
+  .pt-total b{color:var(--accent)}
+  .pt-pot{position:absolute;left:50%;top:55%;transform:translateX(-50%);color:rgba(255,255,255,.4);font-size:1.2em;font-weight:600;white-space:nowrap}
+  .drillTools{display:flex;gap:8px;margin:8px 0 0}
+  body.drillsOnly .wrap>.card:not(#drillsCard){display:none}
+  body.drillsOnly #drillNewWin{display:none}
+  body:not(.drillsOnly) #drillBack{display:none}
 </style>
 </head>
 <body>
 <header>
   <h1>&#9824; Spin &amp; Go Trainer</h1>
   <div class="profWrap"><span class="profLbl">Player</span><select id="profSelect"></select><button id="profNew" class="profBtn">+ New</button></div>
+  <div class="profWrap"><button class="profBtn langBtn" data-lang="en">EN</button><button class="profBtn langBtn" data-lang="fr">FR</button></div>
   <div class="stat"><span>Score <b id="score">0</b>/<b id="total">0</b></span><span>Streak <b id="streak">0</b></span><span>Acc <b id="acc">&mdash;</b></span><span>Misses <b id="missN">0</b></span></div>
 </header>
 <div class="wrap">
@@ -123,6 +160,8 @@
       <div class="modeRow">
         <div class="tabs" id="viewTabs"></div>
       </div>
+      <div id="viewTable"></div>
+      <div class="warn" id="viewWarn" style="display:none"></div>
       <div class="matrix" id="viewMatrix"></div>
       <div class="legend" id="viewLegend"></div>
       <div class="mini" id="viewSummary"></div>
@@ -132,6 +171,7 @@
   <div class="card" id="drillsCard">
     <details open id="drillsDetails">
       <summary>Drills</summary>
+      <div class="drillTools"><button class="profBtn" id="drillNewWin">↗ New window</button><button class="profBtn" id="drillBack">← Back</button></div>
   <div class="posbar" id="drillPosBar" style="margin-top:12px">
     <button class="postab active" data-pos="BTN">BTN</button>
     <button class="postab" data-pos="SB">SB</button>
@@ -169,8 +209,10 @@
     </div>
 
     <div class="speedWrap"><div class="speedBar" id="speedBar"></div></div>
+    <div id="drillTable"></div>
     <div class="hand" id="handLabel">&mdash;&mdash;</div>
     <div class="depthline" id="depthLine">Effective stack: <b id="depthLabel">?</b> BB</div>
+    <div class="warn" id="drillWarn" style="display:none"></div>
     <div class="qtitle" id="qtitle">What&rsquo;s your action?</div>
 
     <div class="btns" id="answerBtns"></div>
@@ -250,6 +292,101 @@ const DATA = {"BTN":{"open":{"25":{"AA":{"a":"Open","p":{"Fold":0.0,"Open":100.0
 
 const RANKS="AKQJT98765432".split("");
 const MIX_HI=85;
+/* ---- i18n: English is the default and the lookup key; FR is optional. ---- */
+let LANG=(function(){try{return localStorage.getItem("spinT_lang")||"en";}catch(e){return "en";}})();
+const FR={
+  /* actions */
+  "Fold":"Se coucher","Call":"Suivre","Check":"Parole","Open":"Ouvrir","Push":"Tapis","All-in":"Tapis","Jam":"Tapis",
+  "Raise":"Relance","Raise 3":"Relance 3","Raise 2.25":"Relance 2.25","Raise 2":"Relance 2","Raise 25":"Relance 25","Raise 15":"Relance 15","Raise 10":"Relance 10",
+  "RaiseSmall":"Relance","RaiseJam":"Tapis","RaiseMid":"Grosse relance","NA":"N/A","N/A":"N/A",
+  "3x, call AI":"3x, suivre tapis","3x, fold AI":"3x, coucher tapis",
+  "3x raise / call vs all-in":"Relance 3x / suit un tapis","3x raise / fold vs all-in":"Relance 3x / se couche face à un tapis",
+  /* section titles and static labels */
+  "Total Pot":"Pot total","Pot":"Pot",
+  "Advice of the day":"Conseil du jour","Show a full range chart":"Afficher un range complet","Drills":"Entraînement",
+  "My progress — mastery heatmap":"Ma progression — carte de maîtrise",
+  "Range builder — tap the whole range from memory":"Constructeur de range — retape tout le range de mémoire",
+  "Stack depth":"Stack effectif","Drill mode":"Mode d'entraînement","Mixed":"Mixte","All hands":"Toutes les mains",
+  "Due (spaced)":"À revoir (espacé)","Mixed cells only":"Cases mixtes seulement","Repeat my misses":"Refaire mes erreurs",
+  "Auto-advance on correct":"Passage auto si correct","Speed mode":"Mode rapide","Reset my progress":"Réinitialiser ma progression",
+  "Pick a spot, then tap every hand you'd play that action":"Choisis un spot, puis touche chaque main que tu jouerais avec cette action",
+  "Check my range":"Vérifier mon range","Next hand →":"Main suivante →","Player":"Joueur","+ New":"+ Nouveau",
+  "Score":"Score","Streak":"Série","Acc":"Préc.","Misses":"Erreurs","Effective stack:":"Stack effectif :","Mix":"Mixte",
+  "What’s your action?":"Ton action ?","What’s your action? (AI = all-in)":"Ton action ? (AI = tapis)",
+  "No misses yet — play some hands first.":"Aucune erreur pour l'instant — joue quelques mains d'abord.",
+  "🎉 Nothing due right now — come back later, or switch to All hands.":"🎉 Rien à revoir pour l'instant — reviens plus tard ou passe à Toutes les mains.",
+  "No mixed cells at this selection.":"Aucune case mixte pour cette sélection.",
+  "Effective stack: <b>{d}</b> BB":"Stack effectif : <b>{d}</b> BB",
+  /* spots */
+  "On the <b>Button</b>, first in":"Au <b>Bouton</b>, premier à parler","In the <b>SB</b>, BTN folds":"En <b>SB</b>, le BTN se couche",
+  "In the <b>BB</b>, SB limps":"En <b>BB</b>, la SB limpe","In the <b>SB</b>, BTN <b>limps</b>":"En <b>SB</b>, le BTN <b>limpe</b>",
+  "In the <b>BB</b>, SB &amp; BTN <b>limp</b> (multiway)":"En <b>BB</b>, SB et BTN <b>limpent</b> (multiway)",
+  "SB vs BTN limp":"SB vs limp BTN","BB MWP limp":"BB MWP limp",
+  "OPEN":"OUVERTURE","CALL vs JAM":"SUIVRE vs TAPIS","vs SB limp":"vs limp SB","vs BTN limp":"vs limp BTN","MWP Limp|Limp":"MWP Limp|Limp",
+  "SB vs BU limp, 16-25bb":"SB vs limp BU, 16-25bb","SB vs BU limp, 15bb":"SB vs limp BU, 15bb","SB vs BU limp, 10bb":"SB vs limp BU, 10bb",
+  /* warning */
+  "Warning: Not solver-approved charts, as the solver does not limp.":"Attention : charts non validés par un solveur, car le solveur ne limpe pas.",
+  /* feedback */
+  "⏱ Time! {h} @ {d}BB is {a}":"⏱ Temps écoulé ! {h} @ {d}BB : {a}",
+  "{pos} strategy — {d}BB":"Stratégie {pos} — {d}BB",
+  "You min-raised — opponent <b>jams</b>. Call?":"Tu as min-relancé — l'adversaire fait <b>tapis</b>. Suivre ?",
+  "You raised — {w} <b>jams</b>. Call?":"Tu as relancé — {w} fait <b>tapis</b>. Suivre ?",
+  "ℹ Depends on who jams — counted correct":"ℹ Dépend de qui fait tapis — compté juste",
+  "<b>{h}</b>: Call vs <b>{c}</b> jam · Fold vs <b>{f}</b> jam":"<b>{h}</b> : Suivre vs tapis <b>{c}</b> · Se coucher vs tapis <b>{f}</b>",
+  "Call vs jam — {d}BB":"Suivre vs tapis — {d}BB","Call vs {w} jam — {d}BB":"Suivre vs tapis {w} — {d}BB",
+  "✓ Correct — {a} vs a jam":"✓ Correct — {a} face à un tapis",
+  "✗ {h} vs a jam is {a} (you picked {c})":"✗ {h} face à un tapis : {a} (tu as choisi {c})",
+  "✓ Correct — {a}":"✓ Correct — {a}","✗ {h} @ {d}BB is {a} (you picked {c})":"✗ {h} @ {d}BB : {a} (tu as choisi {c})",
+  "Correct: {a}":"Correct : {a}","Wrong: {h} @ {d}BB is {a} (you picked {c})":"Faux : {h} @ {d}BB : {a} (tu as choisi {c})",
+  /* mnemonics */
+  "25BB: raise-or-fold, never jam.":"25BB : relance ou couche, jamais de tapis.",
+  "15BB: raise your value, jam the awkward middling hands.":"15BB : relance tes mains de valeur, tapis avec les mains moyennes délicates.",
+  "10BB: jam-heavy — most playable hands shove.":"10BB : surtout du tapis — la plupart des mains jouables font tapis.",
+  "BTN {d}BB open. {r} Suited runs deeper than its offsuit twin.":"BTN {d}BB ouverture. {r} La main assortie va plus loin que sa jumelle dépareillée.",
+  "BTN {d}BB jam. Short-stack value & blockers shove rather than min-raise.":"BTN {d}BB tapis. Valeur à stack court et bloqueurs : tapis plutôt que min-relance.",
+  "BTN {d}BB fold. Below the opening threshold — offsuit junk & weak suited gaps.":"BTN {d}BB : se coucher. Sous le seuil d'ouverture — mains dépareillées faibles et mains assorties à trous faibles.",
+  "SB vs BB (BTN folded). Call to keep BB's weak range in & realize equity cheaply.":"SB vs BB (BTN s'est couché). Suis pour garder le range faible de la BB et réaliser ton equity à moindre coût.",
+  "SB raise ({s}). Value & semi-bluffs that want a bigger pot vs BB.":"SB relance ({s}). Valeur et semi-bluffs qui veulent un plus gros pot face à la BB.",
+  "SB jam. Too strong/awkward to min-raise — shove for value + fold equity.":"SB tapis. Trop fort ou trop délicat pour une min-relance — tapis pour la valeur et la fold equity.",
+  "SB fold. Bottom of range — not worth playing out of position.":"SB : se coucher. Bas de range — ça ne vaut pas la peine de jouer hors de position.",
+  "BB vs SB limp. Check back and see a flop — BB closes the action.":"BB vs limp SB. Parole et on voit le flop — la BB clôt l'action.",
+  "BB raise ({s}). Punish the limp with value & the better semi-bluffs.":"BB relance ({s}). Punis le limp avec de la valeur et les meilleurs semi-bluffs.",
+  "BB big raise/jam ({s}). Strongest hands build the pot now.":"BB grosse relance / tapis ({s}). Les mains les plus fortes construisent le pot maintenant.",
+  "Call a jam with your value: big pairs, strong aces, broadways.":"Suis un tapis avec tes mains de valeur : grosses paires, as forts, broadways.",
+  "Vs a jam, fold the thin part of your raising range — you need real equity to call off.":"Face à un tapis, couche le bas de ton range de relance — il faut une vraie equity pour payer.",
+  "BB in a limped pot (MWP)":"BB dans un pot limpé (MWP)",
+  "premium: raise 3x, and call if shoved on.":"premium : relance 3x, et suis si on te fait tapis.",
+  "raise 3x for value, but fold to a shove.":"relance 3x pour la valeur, mais couche face à un tapis.",
+  "shove: strong enough to jam for fold equity.":"tapis : assez fort pour pousser avec de la fold equity.",
+  "complete/call: playable, not worth a raise.":"complète/suis : jouable, ne mérite pas une relance.",
+  "check and see the flop for free.":"parole et vois le flop gratuitement.",
+  "fold: too weak to continue.":"couche : trop faible pour continuer.",
+  "Mnemonics":"Aide-mémoire","(hover a hand for its rule)":"(survole une main pour voir sa règle)","source":"source",
+  /* summaries */
+  "<b>Combo weight</b> (of 1326): {l}<br><b>Playing {p}%</b> of combos":"<b>Poids en combos</b> (sur 1326) : {l}<br><b>Joue {p} %</b> des combos",
+  "<b>Combo weight</b> (of 1326): {l}<br><b>Raising {p}%</b> of combos":"<b>Poids en combos</b> (sur 1326) : {l}<br><b>Relance {p} %</b> des combos",
+  "<b>Combo weight</b> (of 1326): {l}<br><b>Calling {p}%</b> of raised combos":"<b>Poids en combos</b> (sur 1326) : {l}<br><b>Suit {p} %</b> des combos relancés",
+  /* range builder + heatmap */
+  "Drag to paint every hand you'd <b>{a}</b> — {p} {d}BB":"Fais glisser pour colorer chaque main que tu jouerais en <b>{a}</b> — {p} {d}BB",
+  "✓ Perfect range!":"✓ Range parfait !","{a}/{b} correct":"{a}/{b} corrects",
+  "Hit <b>{a}</b> of {b} ({c}%) · missed {d} · {e} extra. Green=right, red=mistake.":"Trouvées <b>{a}</b> sur {b} ({c} %) · manquées {d} · {e} en trop. Vert = juste, rouge = erreur.",
+  "correct":"juste","missed / extra":"manquée / en trop",
+  "<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b> · due now: {n}":"<b>{p} {d}BB</b> — vues {s}/169 · <b>maîtrisées {m}/169 ({c} %)</b> · à revoir maintenant : {n}",
+  "low acc":"précision basse","mid":"moyenne","high":"haute","unseen":"non vue","mastered = 3+ correct in a row":"maîtrisée = 3+ bonnes réponses d'affilée",
+  "Reset all your progress stats? This cannot be undone.":"Réinitialiser toutes tes statistiques de progression ? Action irréversible.",
+  "New player name:":"Nom du nouveau joueur :","↗ New window":"↗ Nouvelle fenêtre","← Back":"← Retour"
+};
+function tr(k,v){let s=(LANG==="fr"&&FR[k]!==undefined)?FR[k]:k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s;}
+/* translate static HTML text nodes (originals are remembered so EN can be restored) */
+function applyStaticLang(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName))return;
+    if(n._en===undefined){const k=n.nodeValue.trim();if(!k||FR[k]===undefined)return;n._en=n.nodeValue;n._k=k;}
+    n.nodeValue=(LANG==="fr")?n._en.replace(n._k,()=>FR[n._k]):n._en;
+  });
+}
 
 /* ---- Colour maps ---- */
 const C_BTN_OPEN={Fold:"var(--fold)",Open:"var(--open)",Push:"var(--push)"};
@@ -269,8 +406,8 @@ function comboSummary(getAct,order,passive){
   allHands().forEach(h=>{const a=getAct(h);if(a==null||a==="NA"){na+=handCombos(h);return;}tally[a]=(tally[a]||0)+handCombos(h);});
   const base=TOTAL; /* always % of the full 1326 so numbers sum with NA */
   const keys=order?order.filter(k=>tally[k]):Object.keys(tally);
-  const parts=keys.map(k=>k+" "+(100*tally[k]/base).toFixed(1)+"%");
-  if(na>0)parts.push("N/A "+(100*na/base).toFixed(1)+"%");
+  const parts=keys.map(k=>tr(k)+" "+(100*tally[k]/base).toFixed(1)+"%");
+  if(na>0)parts.push(tr("N/A")+" "+(100*na/base).toFixed(1)+"%");
   /* "played" = non-passive combos (passive is Fold for open/SB, Check for BB,
      Fold for call charts; N/A is excluded from the base there). */
   let played=0,pbase=base-na;
@@ -422,7 +559,7 @@ function dueCount(){const now=Date.now();return fullPool().filter(q=>isDue(q.pos
 
 /* ---- UI ---- */
 function flash(msg,good){const fb=document.getElementById("feedback");fb.textContent=msg;fb.className="feedback "+(good?"good":"bad");}
-function showPcts(p){document.getElementById("pcts").textContent=Object.entries(p).filter(([k,v])=>v>0).map(([k,v])=>k+" "+v+"%").join("  \u00b7  ");}
+function showPcts(p){document.getElementById("pcts").textContent=Object.entries(p).filter(([k,v])=>v>0).map(([k,v])=>tr(k)+" "+v+"%").join("  \u00b7  ");}
 /* record a main-question result into persistent stats; returns elapsed ms */
 function markResult(wasCorrect){
   const ms=qStartTime?(Date.now()-qStartTime):0;
@@ -447,31 +584,29 @@ function handClass(h){
 function mnemonic(pos,d,h){
   const a=getAction(pos,d,h);if(!a)return "";
   if(pos==="SBL"||pos==="BBL")return limpMnemonic(pos,d,a);
-  const c=handClass(h);
-  /* generic depth principle */
-  const depthRule={"25":"25BB: raise-or-fold, never jam.","15":"15BB: raise your value, jam the awkward middling hands.","10":"10BB: jam-heavy \u2014 most playable hands shove."}[d];
+  const depthRule=tr({"25":"25BB: raise-or-fold, never jam.","15":"15BB: raise your value, jam the awkward middling hands.","10":"10BB: jam-heavy — most playable hands shove."}[d]);
   if(pos==="BTN"){
-    if(a==="Open")return "BTN "+d+"BB open. "+depthRule+" Suited runs deeper than its offsuit twin.";
-    if(a==="Push")return "BTN "+d+"BB jam. Short-stack value & blockers shove rather than min-raise.";
-    if(a==="Fold")return "BTN "+d+"BB fold. Below the opening threshold \u2014 offsuit junk & weak suited gaps.";
+    if(a==="Open")return tr("BTN {d}BB open. {r} Suited runs deeper than its offsuit twin.",{d:d,r:depthRule});
+    if(a==="Push")return tr("BTN {d}BB jam. Short-stack value & blockers shove rather than min-raise.",{d:d});
+    if(a==="Fold")return tr("BTN {d}BB fold. Below the opening threshold — offsuit junk & weak suited gaps.",{d:d});
   }
   if(pos==="SB"){
-    if(a==="Call")return "SB vs BB (BTN folded). Call to keep BB's weak range in & realize equity cheaply.";
-    if(a==="RaiseSmall")return "SB raise ("+SB_SIZING[d].rs+"). Value & semi-bluffs that want a bigger pot vs BB.";
-    if(a==="RaiseJam")return "SB jam. Too strong/awkward to min-raise \u2014 shove for value + fold equity.";
-    if(a==="Fold")return "SB fold. Bottom of range \u2014 not worth playing out of position.";
+    if(a==="Call")return tr("SB vs BB (BTN folded). Call to keep BB's weak range in & realize equity cheaply.");
+    if(a==="RaiseSmall")return tr("SB raise ({s}). Value & semi-bluffs that want a bigger pot vs BB.",{s:tr(SB_SIZING[d].rs)});
+    if(a==="RaiseJam")return tr("SB jam. Too strong/awkward to min-raise — shove for value + fold equity.");
+    if(a==="Fold")return tr("SB fold. Bottom of range — not worth playing out of position.");
   }
   if(pos==="BB"){
-    if(a==="Check")return "BB vs SB limp. Check back and see a flop \u2014 BB closes the action.";
-    if(a==="RaiseSmall")return "BB raise ("+BB_SIZING[d].rs+"). Punish the limp with value & the better semi-bluffs.";
-    if(a==="RaiseMid")return "BB big raise/jam ("+BB_SIZING[d].rm+"). Strongest hands build the pot now.";
+    if(a==="Check")return tr("BB vs SB limp. Check back and see a flop — BB closes the action.");
+    if(a==="RaiseSmall")return tr("BB raise ({s}). Punish the limp with value & the better semi-bluffs.",{s:tr(BB_SIZING[d].rs)});
+    if(a==="RaiseMid")return tr("BB big raise/jam ({s}). Strongest hands build the pot now.",{s:tr(BB_SIZING[d].rm)});
   }
   return "";
 }
 function jamMnemonic(h){
   const c=handClass(h);
-  if(c.type==="pair"||c.ace&&c.hi===14||c.broadway)return "Call a jam with your value: big pairs, strong aces, broadways.";
-  return "Vs a jam, fold the thin part of your raising range \u2014 you need real equity to call off.";
+  if(c.type==="pair"||c.ace&&c.hi===14||c.broadway)return tr("Call a jam with your value: big pairs, strong aces, broadways.");
+  return tr("Vs a jam, fold the thin part of your raising range — you need real equity to call off.");
 }
 
 function setButtons(actions,onPick,clsFn){
@@ -480,7 +615,7 @@ function setButtons(actions,onPick,clsFn){
     const b=document.createElement("button");
     const cls=clsFn?clsFn(act):act.toLowerCase();
     b.className="ab "+cls;
-    b.innerHTML=act;
+    b.innerHTML=tr(act);
     b.onclick=()=>onPick(act);box.appendChild(b);
   });
 }
@@ -501,12 +636,12 @@ function timeExpired(){
   /* treat as a wrong answer: reveal correct action, record a miss */
   if(answered)return;answered=true;
   const a=getAction(curPos,curDepth,cur);total++;streak=0;markResult(false);
-  flash("\u23f1 Time! "+cur+" @ "+curDepth+"BB is "+a,false);
+  flash(tr("⏱ Time! {h} @ {d}BB is {a}",{h:cur,d:curDepth,a:tr(a)}),false);
   showMatrixForPos(curPos,curDepth,cur);showWhy();updateStats();afterResolved(false);
 }
 function afterResolved(wasCorrect){
   stopSpeedTimer();
-  const btn=document.getElementById("nextBtn");btn.textContent="Next hand \u2192";btn.onclick=newQuestion;
+  const btn=document.getElementById("nextBtn");btn.textContent=tr("Next hand →");btn.onclick=newQuestion;
   if(wasCorrect&&autoAdvance){btn.style.display="none";advanceTimer=setTimeout(newQuestion,450);}else{btn.style.display="block";}
 }
 function updateStats(){
@@ -537,17 +672,17 @@ function getColorMap(pos){
 function showMatrixForPos(pos,depth,hand){
   const dd=getRangeData(pos,depth);if(!dd)return;
   const cm=(pos==="SBL"||pos==="BBL")?LIMP_CHARTS[limpKey(pos,depth)].colors:getColorMap(pos);
-  document.getElementById("mxCaption").innerHTML=pos+" strategy \u2014 "+depth+"BB";
-  const lg=Object.entries(cm).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
+  document.getElementById("mxCaption").innerHTML=tr("{pos} strategy — {d}BB",{pos:posName(pos),d:depth});
+  const lg=Object.entries(cm).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+tr(k)+'</span>').join("");
   document.getElementById("mxLegend").innerHTML=lg;
   buildMatrix(document.getElementById("matrix"),h=>dd[h]?dd[h].a:"Fold",cm,null,hand);
-  if(pos==="SBL"||pos==="BBL")document.getElementById("mxCaption").innerHTML=LIMP_CHARTS[limpKey(pos,depth)].title;
+  if(pos==="SBL"||pos==="BBL")document.getElementById("mxCaption").innerHTML=tr(LIMP_CHARTS[limpKey(pos,depth)].title);
   document.getElementById("matrixWrap").classList.add("show");
 }
 /* show the call-vs-jam chart (Call/Fold/NA) with the current hand highlighted */
 function showMatrixCall(chart,caption,hand){
   document.getElementById("mxCaption").innerHTML=caption;
-  const lg=Object.entries(C_BTN_CALL).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
+  const lg=Object.entries(C_BTN_CALL).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+tr(k)+'</span>').join("");
   document.getElementById("mxLegend").innerHTML=lg;
   buildMatrix(document.getElementById("matrix"),h=>chart[h]?chart[h].a:"NA",C_BTN_CALL,a=>a==="NA",hand);
   document.getElementById("matrixWrap").classList.add("show");
@@ -561,10 +696,11 @@ function askCall(){
   phase="call";answered=false;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("pcts").textContent="";document.getElementById("matrixWrap").classList.remove("show");
-  document.getElementById("qtitle").innerHTML="You min-raised \u2014 opponent <b>jams</b>. Call?";
+  document.getElementById("qtitle").innerHTML=tr("You min-raised — opponent <b>jams</b>. Call?");
   const cd=DATA.BTN.call[curDepth];
   const bbE=cd.BB?cd.BB[cur]:null, sbE=cd.SB?cd.SB[cur]:null;
   const bb=bbE?bbE.a:"NA",sb=sbE?sbE.a:"NA";
+  renderDrillTable("BTNcall",curDepth,(bb!=="NA"&&cd.BB)?"BB":"SB");
   /* split only when BOTH a BB and an SB chart exist for this depth and they
      disagree (and neither is NA). Depths with only a vs-BB chart (e.g. 25BB)
      never split. */
@@ -577,15 +713,15 @@ function askCall(){
     if(answered)return;answered=true;total++;
     const chart=(bb!=="NA"&&cd.BB)?cd.BB:cd.SB;
     const chartWho=(bb!=="NA"&&cd.BB)?"BB":"SB";
-    if(split){score++;streak++;flash("\u2139 Depends on who jams \u2014 counted correct",true);
+    if(split){score++;streak++;flash(tr("ℹ Depends on who jams — counted correct"),true);
       const callWho=bb==="Call"?"BB":"SB",foldWho=bb==="Call"?"SB":"BB";
-      document.getElementById("pcts").innerHTML="<b>"+cur+"</b>: Call vs <b>"+callWho+"</b> jam \u00b7 Fold vs <b>"+foldWho+"</b> jam";
-      showMatrixCall(cd.BB||cd.SB,"Call vs jam \u2014 "+curDepth+"BB",cur);
+      document.getElementById("pcts").innerHTML=tr("<b>{h}</b>: Call vs <b>{c}</b> jam · Fold vs <b>{f}</b> jam",{h:cur,c:callWho,f:foldWho});
+      showMatrixCall(cd.BB||cd.SB,tr("Call vs jam — {d}BB",{d:curDepth}),cur);
       updateStats();afterResolved(true);return;
     }
     const correct=live;
-    if(choice===correct){score++;streak++;flash("\u2713 Correct \u2014 "+correct+" vs a jam",true);showPcts(liveP);showMatrixCall(chart,"Call vs "+chartWho+" jam \u2014 "+curDepth+"BB",cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(true);}
-    else{streak=0;flash("\u2717 "+cur+" vs a jam is "+correct+" (you picked "+choice+")",false);recordResult(curPos,curDepth+"j",cur,false,0);showPcts(liveP);showMatrixCall(chart,"Call vs "+chartWho+" jam \u2014 "+curDepth+"BB",cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(false);}
+    if(choice===correct){score++;streak++;flash(tr("✓ Correct — {a} vs a jam",{a:tr(correct)}),true);showPcts(liveP);showMatrixCall(chart,tr("Call vs {w} jam — {d}BB",{w:chartWho,d:curDepth}),cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(true);}
+    else{streak=0;flash(tr("✗ {h} vs a jam is {a} (you picked {c})",{h:cur,a:tr(correct),c:tr(choice)}),false);recordResult(curPos,curDepth+"j",cur,false,0);showPcts(liveP);showMatrixCall(chart,tr("Call vs {w} jam — {d}BB",{w:chartWho,d:curDepth}),cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(false);}
   },function(a){return a.toLowerCase();});
 }
 
@@ -597,14 +733,15 @@ function askRaiseCall(src,who){
   phase="call";answered=false;
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("pcts").textContent="";document.getElementById("matrixWrap").classList.remove("show");
-  document.getElementById("qtitle").innerHTML="You raised \u2014 "+who+" <b>jams</b>. Call?";
+  document.getElementById("qtitle").innerHTML=tr("You raised — {w} <b>jams</b>. Call?",{w:who});
   const chart=src[curDepth][who];
+  renderDrillTable((src===DATA.SB.call)?"SBcall":"BBcall",curDepth,who);
   const e=chart[cur];
   const correct=e?e.a:"NA";
   setButtons(["Call","Fold"],function(choice){
     if(answered)return;answered=true;total++;
-    if(choice===correct){score++;streak++;flash("\u2713 Correct \u2014 "+correct+" vs a jam",true);showPcts(e.p);showMatrixCall(chart,"Call vs "+who+" jam \u2014 "+curDepth+"BB",cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(true);}
-    else{streak=0;flash("\u2717 "+cur+" vs a jam is "+correct+" (you picked "+choice+")",false);recordResult(curPos,curDepth+"j",cur,false,0);showPcts(e?e.p:{});showMatrixCall(chart,"Call vs "+who+" jam \u2014 "+curDepth+"BB",cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(false);}
+    if(choice===correct){score++;streak++;flash(tr("✓ Correct — {a} vs a jam",{a:tr(correct)}),true);showPcts(e.p);showMatrixCall(chart,tr("Call vs {w} jam — {d}BB",{w:who,d:curDepth}),cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(true);}
+    else{streak=0;flash(tr("✗ {h} vs a jam is {a} (you picked {c})",{h:cur,a:tr(correct),c:tr(choice)}),false);recordResult(curPos,curDepth+"j",cur,false,0);showPcts(e?e.p:{});showMatrixCall(chart,tr("Call vs {w} jam — {d}BB",{w:who,d:curDepth}),cur);document.getElementById("whyLine").innerHTML="\ud83d\udca1 "+jamMnemonic(cur);document.getElementById("whyLine").style.display="block";updateStats();afterResolved(false);}
   },function(a){return a.toLowerCase();});
 }
 
@@ -613,14 +750,14 @@ function answerBTN(choice){
   if(answered)return;answered=true;stopSpeedTimer();
   const correct=btnOpenData(curDepth)[cur].a;total++;
   if(choice===correct){
-    score++;streak++;markResult(true);flash("\u2713 Correct \u2014 "+correct,true);
+    score++;streak++;markResult(true);flash(tr("✓ Correct — {a}",{a:tr(correct)}),true);
     showPcts(btnOpenData(curDepth)[cur].p);showWhy();updateStats();
     if(correct==="Open"&&hasCall(curDepth)&&(liveCall(curDepth,"BB")||liveCall(curDepth,"SB"))){
       document.getElementById("nextBtn").style.display="none";
       callTimer=setTimeout(()=>{callTimer=null;askCall();},600);
     }else{afterResolved(true);}
   }else{
-    streak=0;markResult(false);flash("\u2717 "+cur+" @ "+curDepth+"BB is "+correct+" (you picked "+choice+")",false);
+    streak=0;markResult(false);flash(tr("✗ {h} @ {d}BB is {a} (you picked {c})",{h:cur,d:curDepth,a:tr(correct),c:tr(choice)}),false);
     showMatrixForPos("BTN",curDepth,cur);showPcts(btnOpenData(curDepth)[cur].p);showWhy();updateStats();afterResolved(false);
   }
 }
@@ -630,14 +767,14 @@ function answerSB(choice){
   const key=sbActionKey(choice,curDepth);
   const correct=sbData(curDepth)[cur].a;total++;
   if(key===correct){
-    score++;streak++;markResult(true);flash("\u2713 Correct \u2014 "+sbKeyToLabel(correct,curDepth),true);
+    score++;streak++;markResult(true);flash(tr("✓ Correct — {a}",{a:tr(sbKeyToLabel(correct,curDepth))}),true);
     showPcts(sbData(curDepth)[cur].p);showWhy();updateStats();
     if(correct==="RaiseSmall"&&liveRaiseCall(DATA.SB.call,curDepth,"BB")){
       document.getElementById("nextBtn").style.display="none";
       callTimer=setTimeout(()=>{callTimer=null;askRaiseCall(DATA.SB.call,"BB");},600);
     }else{afterResolved(true);}
   }else{
-    streak=0;markResult(false);flash("\u2717 "+cur+" @ "+curDepth+"BB is "+sbKeyToLabel(correct,curDepth)+" (you picked "+choice+")",false);
+    streak=0;markResult(false);flash(tr("✗ {h} @ {d}BB is {a} (you picked {c})",{h:cur,d:curDepth,a:tr(sbKeyToLabel(correct,curDepth)),c:tr(choice)}),false);
     showMatrixForPos("SB",curDepth,cur);showPcts(sbData(curDepth)[cur].p);showWhy();updateStats();afterResolved(false);
   }
 }
@@ -647,14 +784,14 @@ function answerBB(choice){
   const key=bbActionKey(choice,curDepth);
   const correct=bbData(curDepth)[cur].a;total++;
   if(key===correct){
-    score++;streak++;markResult(true);flash("\u2713 Correct \u2014 "+bbKeyToLabel(correct,curDepth),true);
+    score++;streak++;markResult(true);flash(tr("✓ Correct — {a}",{a:tr(bbKeyToLabel(correct,curDepth))}),true);
     showPcts(bbData(curDepth)[cur].p);showWhy();updateStats();
     if(correct==="RaiseSmall"&&liveRaiseCall(DATA.BB.call,curDepth,"SB")){
       document.getElementById("nextBtn").style.display="none";
       callTimer=setTimeout(()=>{callTimer=null;askRaiseCall(DATA.BB.call,"SB");},600);
     }else{afterResolved(true);}
   }else{
-    streak=0;markResult(false);flash("\u2717 "+cur+" @ "+curDepth+"BB is "+bbKeyToLabel(correct,curDepth)+" (you picked "+choice+")",false);
+    streak=0;markResult(false);flash(tr("✗ {h} @ {d}BB is {a} (you picked {c})",{h:cur,d:curDepth,a:tr(bbKeyToLabel(correct,curDepth)),c:tr(choice)}),false);
     showMatrixForPos("BB",curDepth,cur);showPcts(bbData(curDepth)[cur].p);showWhy();updateStats();afterResolved(false);
   }
 }
@@ -668,27 +805,27 @@ function newQuestion(){
   if(!q){
     document.getElementById("handLabel").textContent="\u2014\u2014";document.getElementById("answerBtns").innerHTML="";
     document.getElementById("feedback").textContent="";document.getElementById("pcts").textContent="";
-    document.getElementById("qtitle").textContent="";document.getElementById("nextBtn").style.display="none";
+    document.getElementById("qtitle").textContent="";document.getElementById("nextBtn").style.display="none";document.getElementById("drillWarn").style.display="none";
     document.getElementById("matrixWrap").classList.remove("show");
     empty.style.display=(drillMode==="miss"||drillMode==="srs")?"block":"none";
-    if(drillMode==="miss")empty.textContent="No misses yet \u2014 play some hands first.";
-    if(drillMode==="srs")empty.textContent="\ud83c\udf89 Nothing due right now \u2014 come back later, or switch to All hands.";
-    if(drillMode==="mixed"){empty.style.display="block";empty.textContent="No mixed cells at this selection.";}
-    stopSpeedTimer();
+    if(drillMode==="miss")empty.textContent=tr("No misses yet — play some hands first.");
+    if(drillMode==="srs")empty.textContent=tr("🎉 Nothing due right now — come back later, or switch to All hands.");
+    if(drillMode==="mixed"){empty.style.display="block";empty.textContent=tr("No mixed cells at this selection.");}
+    document.getElementById("drillTable").innerHTML="";stopSpeedTimer();
     return;
   }
   empty.style.display="none";curPos=q.pos;curDepth=q.depth;cur=q.hand;
-  document.getElementById("handLabel").textContent=cur;
-  document.getElementById("depthLine").innerHTML="Effective stack: <b>"+curDepth+"</b> BB \u00b7 "+(SPOT_DESC[curPos]||curPos);
+  document.getElementById("handLabel").textContent=cur;setDrillWarn();dealSuits();renderDrillTable(curPos,curDepth);
+  document.getElementById("depthLine").innerHTML=tr("Effective stack: <b>{d}</b> BB",{d:curDepth})+" · "+tr(SPOT_DESC[curPos]||curPos);
   document.getElementById("feedback").textContent="";document.getElementById("feedback").className="feedback";
   document.getElementById("pcts").textContent="";document.getElementById("nextBtn").style.display="none";
   document.getElementById("whyLine").style.display="none";
   document.getElementById("matrixWrap").classList.remove("show");
-  document.getElementById("qtitle").innerHTML="What\u2019s your action?";
+  document.getElementById("qtitle").innerHTML=tr("What’s your action?");
   if(curPos==="BTN"){setButtons(btnOpenActions(curDepth),answerBTN,a=>({Fold:"fold",Open:"open",Push:"push"}[a]||""));}
   else if(curPos==="SB"){setButtons(sbActions(curDepth),answerSB,a=>sbBtnClass(a,curDepth));}
   else if(curPos==="BB"){setButtons(bbActions(curDepth),answerBB,a=>bbBtnClass(a,curDepth));}
-  else if(curPos==="SBL"||curPos==="BBL"){document.getElementById("qtitle").innerHTML="What&rsquo;s your action? (AI = all-in)";setButtons(limpActions(curPos,curDepth).map(limpLabel),answerLimp,a=>LIMP_CLS[limpKeyFromLabel(a)]||"");}
+  else if(curPos==="SBL"||curPos==="BBL"){document.getElementById("qtitle").innerHTML=tr("What’s your action? (AI = all-in)");setButtons(limpActions(curPos,curDepth).map(limpLabel),answerLimp,a=>LIMP_CLS[limpKeyFromLabel(a)]||"");}
   qStartTime=Date.now();startSpeedTimer();
 }
 
@@ -741,26 +878,31 @@ function limpData(pos,d){
   return LIMP_CACHE[k];
 }
 const POSNAME={SBL:"SB vs BTN limp",BBL:"BB MWP limp"};
-function posName(p){return POSNAME[p]||p;}
+function posName(p){return tr(POSNAME[p]||p);}
 const LIMP_LABEL={"3x raise / call vs all-in":"3x, call AI","3x raise / fold vs all-in":"3x, fold AI"};
 const LIMP_CLS={"3x raise / call vs all-in":"raisejam","3x raise / fold vs all-in":"raisesmall","All-in":"push","Call":"call","Check":"check","Fold":"fold"};
 function limpLabel(k){return LIMP_LABEL[k]||k;}
 function limpKeyFromLabel(l){for(const k in LIMP_LABEL)if(LIMP_LABEL[k]===l)return k;return l;}
 function limpActions(pos,d){return Object.keys(LIMP_CHARTS[limpKey(pos,d)].colors);}
 function limpMnemonic(pos,d,a){
-  const who=pos==="SBL"?"SB vs BTN limp":"BB in a limped pot (MWP)";
+  const who=tr(pos==="SBL"?"SB vs BTN limp":"BB in a limped pot (MWP)");
   const r={"3x raise / call vs all-in":"premium: raise 3x, and call if shoved on.","3x raise / fold vs all-in":"raise 3x for value, but fold to a shove.","All-in":"shove: strong enough to jam for fold equity.","Call":"complete/call: playable, not worth a raise.","Check":"check and see the flop for free.","Fold":"fold: too weak to continue."};
-  return who+" "+d+"BB: "+(r[a]||"");
+  return who+" "+d+"BB: "+tr(r[a]||"");
+}
+const LIMP_WARN="Warning: Not solver-approved charts, as the solver does not limp.";
+function setDrillWarn(){
+  const w=document.getElementById("drillWarn");if(!w)return;
+  if(curPos==="SBL"||curPos==="BBL"){w.textContent="⚠ "+tr(LIMP_WARN);w.style.display="block";}else{w.style.display="none";}
 }
 function answerLimp(label){
   if(answered)return;answered=true;stopSpeedTimer();
   const choice=limpKeyFromLabel(label);
   const e=getRangeData(curPos,curDepth)[cur],correct=e.a;total++;
   if(choice===correct){
-    score++;streak++;markResult(true);flash("Correct: "+limpLabel(correct),true);
+    score++;streak++;markResult(true);flash(tr("Correct: {a}",{a:tr(limpLabel(correct))}),true);
     showWhy();updateStats();afterResolved(true);
   }else{
-    streak=0;markResult(false);flash("Wrong: "+cur+" @ "+curDepth+"BB is "+limpLabel(correct)+" (you picked "+label+")",false);
+    streak=0;markResult(false);flash(tr("Wrong: {h} @ {d}BB is {a} (you picked {c})",{h:cur,d:curDepth,a:tr(limpLabel(correct)),c:tr(label)}),false);
     showMatrixForPos(curPos,curDepth,cur);showWhy();updateStats();afterResolved(false);
   }
 }
@@ -786,58 +928,115 @@ function buildViewTabs(){
   const box=document.getElementById("viewTabs");box.innerHTML="";
   const tabs=viewTabsFor(viewPos);
   const groups={};
-  tabs.forEach((t,i)=>{
-    if(!groups[t.grp]){
+  tabs.forEach((tb,i)=>{
+    if(!groups[tb.grp]){
       const wrap=document.createElement("div");wrap.style.cssText="flex:1 1 100%;margin-bottom:6px";
-      const lab=document.createElement("div");lab.className="mini";lab.style.cssText="text-align:left;font-weight:700;letter-spacing:.06em;margin:4px 0";lab.textContent=t.grp;
+      const lab=document.createElement("div");lab.className="mini";lab.style.cssText="text-align:left;font-weight:700;letter-spacing:.06em;margin:4px 0";lab.textContent=tr(tb.grp);
       const row=document.createElement("div");row.className="tabs";
-      wrap.appendChild(lab);wrap.appendChild(row);box.appendChild(wrap);groups[t.grp]=row;
+      wrap.appendChild(lab);wrap.appendChild(row);box.appendChild(wrap);groups[tb.grp]=row;
     }
-    const b=document.createElement("button");b.className="tab"+(i===0?" active":"");b.textContent=t.label;
+    const b=document.createElement("button");b.className="tab"+(i===0?" active":"");b.textContent=tb.label;
     b.onclick=()=>{
       box.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");
-      renderViewTab(t);
-    };groups[t.grp].appendChild(b);
+      renderViewTab(tb);
+    };groups[tb.grp].appendChild(b);
   });
   if(tabs.length)renderViewTab(tabs[0]);
 }
-function renderViewTab(t){
-  const vm=document.getElementById("viewMatrix"),vl=document.getElementById("viewLegend"),vs=document.getElementById("viewSummary");
-  if(t.pos==="limp"){
-    const ch=LIMP_CHARTS[t.d],act=limpAct(t.d);
-    vl.innerHTML=Object.entries(ch.colors).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
-    buildMatrix(vm,act,ch.colors,null,null,(h,a)=>a);
-    document.getElementById("viewMnemonic").innerHTML="<b>"+ch.title+"</b> (source: "+ch.src+"). Static reference chart, not part of the drills.";
+function viewSummaryHtml(s,key){return tr("<b>Combo weight</b> (of 1326): {l}<br><b>"+key+" {p}%</b> of "+(key==="Calling"?"raised ":"")+"combos",{l:s.line,p:s.played});}
+function renderViewTab(tab){
+  const vm=document.getElementById("viewMatrix"),vl=document.getElementById("viewLegend"),vs=document.getElementById("viewSummary"),vw=document.getElementById("viewWarn");
+  const legend=cm=>Object.entries(cm).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+tr(k)+'</span>').join("");
+  vw.style.display="none";renderViewTable(tab);
+  if(tab.pos==="limp"){
+    const ch=LIMP_CHARTS[tab.d],act=limpAct(tab.d);
+    vl.innerHTML=legend(ch.colors);
+    buildMatrix(vm,act,ch.colors,null,null,(h,a)=>tr(a));
+    vw.textContent="⚠ "+tr(LIMP_WARN);vw.style.display="block";
+    document.getElementById("viewMnemonic").innerHTML="<b>"+tr(ch.title)+"</b> ("+tr("source")+": "+ch.src+")";
     {const s=comboSummary(act,Object.keys(ch.colors),ch.def==="Check"?"Check":"Fold");
-     vs.innerHTML="<b>Combo weight</b> (of 1326): "+s.line+"<br><b>Playing "+s.played+"%</b> of combos";}
+     vs.innerHTML=viewSummaryHtml(s,"Playing");}
     return;
   }
-  if(t.pos==="BTNcall"||t.pos==="SBcall"||t.pos==="BBcall"){
-    const src=(t.pos==="SBcall")?DATA.SB.call:(t.pos==="BBcall"?DATA.BB.call:DATA.BTN.call);
-    const cd=src[t.d][t.who];
-    vl.innerHTML=Object.entries(C_BTN_CALL).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
-    buildMatrix(vm,h=>cd[h]?cd[h].a:"NA",C_BTN_CALL,a=>a==="NA",null,(h,a)=>a==="Call"?"Call: "+jamMnemonic("AA"):(a==="Fold"?"Fold: "+jamMnemonic("72o"):""));
-    document.getElementById("viewMnemonic").innerHTML="<b>\ud83d\udca1 Mnemonics</b> (hover a hand for its rule)<br>"
-      +"<b>Call</b>: "+jamMnemonic("AA")+"<br><b>Fold</b>: "+jamMnemonic("72o");
+  if(tab.pos==="BTNcall"||tab.pos==="SBcall"||tab.pos==="BBcall"){
+    const src=(tab.pos==="SBcall")?DATA.SB.call:(tab.pos==="BBcall"?DATA.BB.call:DATA.BTN.call);
+    const cd=src[tab.d][tab.who];
+    vl.innerHTML=legend(C_BTN_CALL);
+    buildMatrix(vm,h=>cd[h]?cd[h].a:"NA",C_BTN_CALL,a=>a==="NA",null,(h,a)=>a==="Call"?tr("Call")+": "+jamMnemonic("AA"):(a==="Fold"?tr("Fold")+": "+jamMnemonic("72o"):""));
+    document.getElementById("viewMnemonic").innerHTML="<b>💡 "+tr("Mnemonics")+"</b> "+tr("(hover a hand for its rule)")+"<br>"
+      +"<b>"+tr("Call")+"</b>: "+jamMnemonic("AA")+"<br><b>"+tr("Fold")+"</b>: "+jamMnemonic("72o");
     {const s=comboSummary(h=>cd[h]?cd[h].a:"NA",["Call","Fold"],"Fold");
-     vs.innerHTML="<b>Combo weight</b> (of 1326): "+s.line+"<br><b>Calling "+s.played+"%</b> of raised combos";}
+     vs.innerHTML=viewSummaryHtml(s,"Calling");}
   }else{
-    const dd=getRangeData(t.pos,t.d);const cm=getColorMap(t.pos);
-    vl.innerHTML=Object.entries(cm).map(([k,v])=>'<span><i class="sw" style="background:'+v+'"></i>'+k+'</span>').join("");
-    buildMatrix(vm,h=>dd[h]?dd[h].a:"Fold",cm,null,null,(h,a)=>mnemonic(t.pos,t.d,h));
+    const dd=getRangeData(tab.pos,tab.d);const cm=getColorMap(tab.pos);
+    vl.innerHTML=legend(cm);
+    buildMatrix(vm,h=>dd[h]?dd[h].a:"Fold",cm,null,null,(h,a)=>mnemonic(tab.pos,tab.d,h));
     {const lines=[];
      Object.keys(cm).forEach(k=>{
-       const sample=allHands().find(h=>getAction(t.pos,t.d,h)===k);
-       if(sample){const m=mnemonic(t.pos,t.d,sample);if(m)lines.push('<span><i class="sw" style="background:'+cm[k]+'"></i><b>'+k+'</b>: '+m+'</span>');}
+       const sample=allHands().find(h=>getAction(tab.pos,tab.d,h)===k);
+       if(sample){const m=mnemonic(tab.pos,tab.d,sample);if(m)lines.push('<span><i class="sw" style="background:'+cm[k]+'"></i><b>'+tr(k)+'</b>: '+m+'</span>');}
      });
-     document.getElementById("viewMnemonic").innerHTML="<b>\ud83d\udca1 Mnemonics</b> (hover a hand for its rule)<br>"+lines.join("<br>");}
-    {const passive=(t.pos==="BB")?"Check":"Fold";
-     const label=(t.pos==="BB")?"Raising":"Playing";
+     document.getElementById("viewMnemonic").innerHTML="<b>💡 "+tr("Mnemonics")+"</b> "+tr("(hover a hand for its rule)")+"<br>"+lines.join("<br>");}
+    {const passive=(tab.pos==="BB")?"Check":"Fold";
+     const key=(tab.pos==="BB")?"Raising":"Playing";
      const s=comboSummary(h=>dd[h]?dd[h].a:"Fold",Object.keys(cm),passive);
-     vs.innerHTML="<b>Combo weight</b> (of 1326): "+s.line+"<br><b>"+label+" "+s.played+"%</b> of combos";}
+     vs.innerHTML=viewSummaryHtml(s,key);}
   }
 }
-
+/* ---- Poker table (dynamic: positions, button, blinds, stacks, bets, pot) ---- */
+const SUITS=["♠","♥","♦","♣"];
+let HERO_SUITS=["♠","♥"];
+function dealSuits(){const s=SUITS.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=s[i];s[i]=s[j];s[j]=t;}HERO_SUITS=[s[0],s[1]];}
+function heroCards(h){
+  const suited=h.length===3&&h[2]==="s";
+  const ss=suited?[HERO_SUITS[0],HERO_SUITS[0]]:[HERO_SUITS[0],HERO_SUITS[1]];
+  return [h[0],h[1]].map((r,i)=>({r:r==="T"?"10":r,s:ss[i],red:ss[i]==="♥"||ss[i]==="♦"}));
+}
+function ptFmt(n){return String(Math.round(n*100)/100);}
+/* spot: BTN | SB | BB | SBL | BBL | BTNcall | SBcall | BBcall ; dep: stack in BB ; who: jamming seat for *call spots */
+function tableSpec(spot,dep,who){
+  const d=parseFloat(dep);
+  const P={BTN:{bet:0,fold:false},SB:{bet:0.5,fold:false},BB:{bet:1,fold:false}};
+  let hero="BTN";
+  const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,""));
+  if(spot==="SB"){hero="SB";P.BTN.fold=true;}
+  else if(spot==="BB"){hero="BB";P.BTN.fold=true;P.SB.bet=1;}
+  else if(spot==="SBL"){hero="SB";P.BTN.bet=1;}
+  else if(spot==="BBL"){hero="BB";P.BTN.bet=1;P.SB.bet=1;}
+  else if(spot==="BTNcall"){hero="BTN";P.BTN.bet=2;P[who].bet=d;P[who==="BB"?"SB":"BB"].fold=true;}
+  else if(spot==="SBcall"){hero="SB";P.BTN.fold=true;P.SB.bet=num(SB_SIZING[dep].rs);P.BB.bet=d;}
+  else if(spot==="BBcall"){hero="BB";P.BTN.fold=true;P.SB.bet=d;P.BB.bet=3;}
+  return {d:d,P:P,hero:hero};
+}
+function renderTable(el,spec,hand){
+  if(!el)return;
+  const P=spec.P,d=spec.d;let pot=0;
+  const ORD=["BTN","SB","BB"],hi=ORD.indexOf(spec.hero),slot=k=>(ORD.indexOf(k)-hi+3)%3; /* hero is always slot 0 = bottom */
+  ["BTN","SB","BB"].forEach(k=>{pot+=P[k].bet;});
+  const seat=k=>{
+    const p=P[k],isHero=(spec.hero===k),stack=Math.max(0,d-p.bet);let cards="";
+    if(!p.fold){
+      if(isHero&&hand){cards='<div class="pt-cards">'+heroCards(hand).map(x=>'<span class="pt-card face'+(x.red?" red":"")+'"><b>'+x.r+'</b><i>'+x.s+'</i></span>').join("")+'</div>';}
+      else if(isHero){cards='<div class="pt-cards"><span class="pt-card back q"><b>?</b></span><span class="pt-card back q"><b>?</b></span></div>';}
+      else{cards='<div class="pt-cards"><span class="pt-card back"></span><span class="pt-card back"></span></div>';}
+    }
+    return '<div class="pt-seat pt-'+k+" pt-s"+slot(k)+(p.fold?" folded":"")+(isHero?" hero":"")+'">'+cards
+      +'<div class="pt-plate"><span class="pt-pos">'+k+'</span><span class="pt-stack">'+(stack<=0?tr("All-in"):ptFmt(stack))+'</span></div>'
+      +(k==="BTN"?'<span class="pt-dealer">D</span>':"")+'</div>';
+  };
+  const bet=k=>P[k].bet>0?'<div class="pt-bet pt-bet-s'+slot(k)+'"><span class="pt-chip"></span>'+ptFmt(P[k].bet)+'</div>':"";
+  el.innerHTML='<div class="pt"><div class="pt-felt"><div class="pt-logo"></div></div>'
+    +'<div class="pt-total">'+tr("Total Pot")+': <b>'+ptFmt(pot)+'</b></div>'
+    +'<div class="pt-pot">'+tr("Pot")+': '+ptFmt(pot)+'</div>'
+    +bet("BTN")+bet("SB")+bet("BB")+seat("BTN")+seat("SB")+seat("BB")+'</div>';
+}
+function renderDrillTable(spot,depth,who){renderTable(document.getElementById("drillTable"),tableSpec(spot,depth,who),cur);}
+function renderViewTable(tab){
+  let spot,dep,who=tab.who;
+  if(tab.pos==="limp"){spot=tab.d.slice(0,2)==="SB"?"SBL":"BBL";dep=tab.d.slice(2);}
+  else{spot=tab.pos;dep=tab.d;}
+  renderTable(document.getElementById("viewTable"),tableSpec(spot,dep,who),null);
+}
 /* ---- Wiring ---- */
 document.querySelectorAll("#depthTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#depthTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");depthMode=t.dataset.d;newQuestion();};});
 document.querySelectorAll("#modeTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#modeTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");drillMode=t.dataset.m;newQuestion();};});
@@ -878,7 +1077,7 @@ function rbBuildActionTabs(){
   const acts=rbActionsFor(rbPos,rbDepth);
   if(!acts.some(a=>a.key===rbAction))rbAction=acts.length?acts[0].key:null;
   acts.forEach(a=>{
-    const b=document.createElement("button");b.className="tab"+(a.key===rbAction?" active":"");b.textContent=a.label;
+    const b=document.createElement("button");b.className="tab"+(a.key===rbAction?" active":"");b.textContent=tr(a.label);
     b.onclick=()=>{rbAction=a.key;rbBuildActionTabs();rbRender();};
     box.appendChild(b);
   });
@@ -894,7 +1093,7 @@ function rbRender(){
   const g=document.getElementById("rbGrid");g.innerHTML="";
   const acts=rbActionsFor(rbPos,rbDepth);
   const lbl=(acts.find(a=>a.key===rbAction)||{}).label||rbAction||"\u2014";
-  document.getElementById("rbPrompt").innerHTML="Drag to paint every hand you'd <b>"+lbl+"</b> \u2014 "+posName(rbPos)+" "+rbDepth+"BB";
+  document.getElementById("rbPrompt").innerHTML=tr("Drag to paint every hand you'd <b>{a}</b> — {p} {d}BB",{a:tr(lbl),p:posName(rbPos),d:rbDepth});
   document.getElementById("rbFeedback").textContent="";document.getElementById("rbResult").textContent="";
   document.getElementById("rbLegend").innerHTML="";
   for(let r=0;r<13;r++)for(let c=0;c<13;c++){
@@ -931,10 +1130,10 @@ function rbCheck(){
   const acc=total?Math.round(100*tp/total):0;
   const fb=document.getElementById("rbFeedback");
   const perfect=(fp===0&&fn===0);
-  fb.textContent=perfect?"\u2713 Perfect range!":(tp+"/"+total+" correct");
+  fb.textContent=perfect?tr("✓ Perfect range!"):tr("{a}/{b} correct",{a:tp,b:total});
   fb.className="feedback "+(perfect?"good":"bad");
-  document.getElementById("rbResult").innerHTML="Hit <b>"+tp+"</b> of "+total+" ("+acc+"%) \u00b7 missed "+fn+" \u00b7 "+fp+" extra. Green=right, red=mistake.";
-  document.getElementById("rbLegend").innerHTML='<span><i class="sw" style="background:var(--good)"></i>correct</span><span><i class="sw" style="background:var(--bad)"></i>missed / extra</span>';
+  document.getElementById("rbResult").innerHTML=tr("Hit <b>{a}</b> of {b} ({c}%) · missed {d} · {e} extra. Green=right, red=mistake.",{a:tp,b:total,c:acc,d:fn,e:fp});
+  document.getElementById("rbLegend").innerHTML='<span><i class="sw" style="background:var(--good)"></i>'+tr("correct")+'</span><span><i class="sw" style="background:var(--bad)"></i>'+tr("missed / extra")+'</span>';
 }
 document.querySelectorAll("#rbPosBar .postab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#rbPosBar .postab").forEach(x=>x.classList.remove("active"));t.classList.add("active");rbPos=t.dataset.rbpos;rbBuildActionTabs();rbRender();};});
 document.querySelectorAll("#rbDepthTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#rbDepthTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");rbDepth=t.dataset.rbd;rbBuildActionTabs();rbRender();};});
@@ -967,18 +1166,17 @@ function hmRender(){
   }
   const masterPct=Math.round(100*mastered/cells);
   document.getElementById("hmSummary").innerHTML=
-    "<b>"+posName(hmPos)+" "+hmDepth+"BB</b> \u2014 seen "+seen+"/169 \u00b7 <b>mastered "+mastered+"/169 ("+masterPct+"%)</b> \u00b7 due now: "+
-    allHands().filter(h=>isDue(hmPos,hmDepth,h)&&STATS[statKey(hmPos,hmDepth,h)]).length;
+    tr("<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b> · due now: {n}",{p:posName(hmPos),d:hmDepth,s:seen,m:mastered,c:masterPct,n:allHands().filter(h=>isDue(hmPos,hmDepth,h)&&STATS[statKey(hmPos,hmDepth,h)]).length});
   document.getElementById("hmLegend").innerHTML=
-    '<span><i class="sw" style="background:hsl(0,70%,45%)"></i>low acc</span>'+
-    '<span><i class="sw" style="background:hsl(60,70%,45%)"></i>mid</span>'+
-    '<span><i class="sw" style="background:hsl(120,70%,45%)"></i>high</span>'+
-    '<span><i class="sw" style="background:var(--panel2)"></i>unseen</span> \u00b7 mastered = 3+ correct in a row';
+    '<span><i class="sw" style="background:hsl(0,70%,45%)"></i>'+tr("low acc")+'</span>'+
+    '<span><i class="sw" style="background:hsl(60,70%,45%)"></i>'+tr("mid")+'</span>'+
+    '<span><i class="sw" style="background:hsl(120,70%,45%)"></i>'+tr("high")+'</span>'+
+    '<span><i class="sw" style="background:var(--panel2)"></i>'+tr("unseen")+'</span> · '+tr("mastered = 3+ correct in a row");
 }
 document.querySelectorAll("#hmPosBar .postab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#hmPosBar .postab").forEach(x=>x.classList.remove("active"));t.classList.add("active");hmPos=t.dataset.hmpos;hmRender();};});
 document.querySelectorAll("#hmDepthTabs .tab").forEach(t=>{t.onclick=()=>{document.querySelectorAll("#hmDepthTabs .tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");hmDepth=t.dataset.hmd;hmRender();};});
 document.getElementById("hmDetails").addEventListener("toggle",function(){if(this.open)hmRender();});
-document.getElementById("hmReset").onclick=function(){if(confirm("Reset all your progress stats? This cannot be undone.")){STATS={};saveStats();hmRender();updateStats();}};
+document.getElementById("hmReset").onclick=function(){if(confirm(tr("Reset all your progress stats? This cannot be undone."))){STATS={};saveStats();hmRender();updateStats();}};
 
 document.addEventListener("keydown",e=>{
   if(!answered){
@@ -1016,7 +1214,7 @@ function reloadProfile(){
 }
 document.getElementById("profSelect").onchange=function(){setActiveProfile(this.value);reloadProfile();};
 document.getElementById("profNew").onclick=function(){
-  const name=(prompt("New player name:")||"").trim();
+  const name=(prompt(tr("New player name:"))||"").trim();
   if(!name)return;
   const list=profiles();if(list.indexOf(name)<0){list.push(name);setProfiles(list);}
   setActiveProfile(name);renderProfileSelect();reloadProfile();
@@ -1027,14 +1225,48 @@ buildViewTabs();
 newQuestion();
 updateStats();
 /* ---- Advice of the day (scrollable list; today's pick highlighted) ---- */
-const ADVICES=[
-  "If you're 100% sure you're behind, fold. Calling when you are 100% sure (to verify) is the worst move in poker."
-];
-(function(){
+const ADVICES={
+  en:[
+    "If you're 100% sure you're behind, fold. Calling when you are 100% sure (to verify) is the worst move in poker."
+  ],
+  fr:[
+    "Si tu es sûr à 100 % d'être derrière, couche. Suivre quand tu es sûr à 100 % (pour vérifier) est le pire coup au poker."
+  ]
+};
+function renderAdvice(){
   const box=document.getElementById("adviceList");if(!box)return;
-  const day=Math.floor(Date.now()/86400000),ti=day%ADVICES.length;
-  ADVICES.forEach((t,i)=>{const d=document.createElement("div");d.className="adv"+(i===ti?" today":"");d.textContent=t;box.appendChild(d);});
-})();
+  box.innerHTML="";
+  const list=ADVICES[LANG]||ADVICES.en;
+  const day=Math.floor(Date.now()/86400000),ti=day%list.length;
+  list.forEach((tx,i)=>{const d=document.createElement("div");d.className="adv"+(i===ti?" today":"");d.textContent=tx;box.appendChild(d);});
+}
+/* ---- Drills in a separate window ---- */
+const DRILLS_ONLY=location.search.indexOf("view=drills")>=0;
+if(DRILLS_ONLY)document.body.classList.add("drillsOnly");
+function baseUrl(){return location.href.split("#")[0].split("?")[0];}
+document.getElementById("drillNewWin").onclick=function(){window.open(baseUrl()+"?view=drills","spinDrills","popup=yes,width=520,height=900");};
+document.getElementById("drillBack").onclick=function(){
+  if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}window.close();}
+  setTimeout(function(){location.href=baseUrl();},250);
+};
+/* keep progress in sync between windows (storage events fire in the OTHER window) */
+window.addEventListener("storage",function(e){
+  if(e.key===profKey("stats")){
+    try{STATS=JSON.parse(e.newValue||"{}");}catch(x){STATS={};}
+    updateStats();if(document.getElementById("hmDetails").open)hmRender();
+  }
+});
+/* ---- Language toggle ---- */
+function setLang(l){
+  LANG=l;try{localStorage.setItem("spinT_lang",l);}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll(".langBtn").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));
+  applyStaticLang();renderAdvice();buildViewTabs();newQuestion();
+  if(document.getElementById("hmDetails").open)hmRender();
+  if(document.getElementById("rbDetails").open&&document.getElementById("rbGrid").children.length){rbBuildActionTabs();rbRender();}
+}
+document.querySelectorAll(".langBtn").forEach(b=>{b.onclick=()=>setLang(b.dataset.lang);});
+setLang(LANG);
 </script>
 </body>
 </html>
