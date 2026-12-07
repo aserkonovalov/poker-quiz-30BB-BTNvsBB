@@ -168,6 +168,18 @@
   body.drillsMode:not(.dmSetup) .ab{padding:12px 4px;min-height:48px}
   body.drillsMode:not(.dmSetup) #nextBtn{position:sticky;bottom:8px;z-index:5;margin-top:8px;max-width:100%}
   body.drillsMode #matrixWrap .mxBox{max-height:96vh;max-height:calc(100dvh - 28px)}
+  body:not(.focusMode) .secBack{display:none}
+  body.focusMode .secMode{display:none}
+  body.focusMode .wrap>.card:not(.focused){display:none}
+  body.focusMode .focused{padding:4px;margin:0;border:0;background:transparent}
+  body.focusMode .focused details{margin:0;padding:0;border:0;background:transparent}
+  body.focusMode .focused summary{display:none}
+  body.focusMode #langWrap,body.focusMode #profNew,body.focusMode .profLbl,body.focusMode header h1{display:none}
+  body.focusMode header{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top))}
+  body.focusMode header .stat{width:auto;flex:1;justify-content:flex-end;gap:10px;font-size:12px;flex-wrap:nowrap}
+  body.focusMode .wrap{padding:6px}
+  body.focusMode .drillTools{margin:0 0 6px}
+  body.focusMode .drillTools .profBtn{min-height:44px}
 </style>
 </head>
 <body>
@@ -182,9 +194,10 @@
     <div class="secHead" style="margin:0">Advice of the day</div>
     <div class="advice" id="adviceList"></div>
   </div>
-  <div class="card">
-    <details>
+  <div class="card" id="chartCard">
+    <details id="viewDetails">
       <summary>Show a full range chart</summary>
+      <div class="drillTools"><button class="profBtn secMode" data-sec="chartCard">Chart mode</button><button class="profBtn secBack">← Back</button></div>
       <div class="posbar" style="margin-top:12px" id="viewPosBar">
         <button class="postab active" data-vpos="BTN">BTN</button>
         <button class="postab" data-vpos="SB">SB</button>
@@ -266,9 +279,10 @@
   </div>
 
 
-  <div class="card">
+  <div class="card" id="hmCard">
     <details id="hmDetails">
       <summary>My progress &mdash; mastery heatmap</summary>
+      <div class="drillTools"><button class="profBtn secMode" data-sec="hmCard">Progress mode</button><button class="profBtn secBack">← Back</button></div>
       <div class="modeRow" style="margin-top:12px">
         <div class="posbar" id="hmPosBar">
           <button class="postab active" data-hmpos="BTN">BTN</button>
@@ -290,9 +304,10 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" id="rbCard">
     <details id="rbDetails">
       <summary>Range builder &mdash; tap the whole range from memory</summary>
+      <div class="drillTools"><button class="profBtn secMode" data-sec="rbCard">Builder mode</button><button class="profBtn secBack">← Back</button></div>
       <div class="modeRow" style="margin-top:12px">
         <span class="lbl">Pick a spot, then tap every hand you'd play that action</span>
         <div class="posbar" id="rbPosBar">
@@ -407,7 +422,7 @@ const FR={
   "<b>{p} {d}BB</b> — seen {s}/169 · <b>mastered {m}/169 ({c}%)</b>":"<b>{p} {d}BB</b> — vues {s}/169 · <b>maîtrisées {m}/169 ({c} %)</b>",
   "low acc":"précision basse","mid":"moyenne","high":"haute","unseen":"non vue","mastered = 3+ correct in a row":"maîtrisée = 3+ bonnes réponses d'affilée",
   "Reset all your progress stats? This cannot be undone.":"Réinitialiser toutes tes statistiques de progression ? Action irréversible.",
-  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode entraînement","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour"
+  "New player name:":"Nom du nouveau joueur :","Drills mode":"Mode entraînement","Chart mode":"Mode range","Progress mode":"Mode progression","Builder mode":"Mode constructeur","⚙ Settings":"⚙ Réglages","▶ Start":"▶ Démarrer","Close":"Fermer","← Back":"← Retour"
 };
 function nf(x){const s=String(x);return LANG==="fr"?s.replace(".",","):s;}
 function tr(k,v){let s=(LANG==="fr"&&FR[k]!==undefined)?FR[k]:k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s;}
@@ -1295,6 +1310,29 @@ window.addEventListener("storage",function(e){
     updateStats();if(document.getElementById("hmDetails").open)hmRender();
   }
 });
+/* ---- Dedicated full-screen view for the chart, progress and builder sections ---- */
+function focusOn(id){
+  const card=document.getElementById(id);if(!card)return;
+  stopSpeedTimer();
+  if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=null;}
+  if(callTimer){clearTimeout(callTimer);callTimer=null;}
+  document.body.classList.add("focusMode");
+  document.querySelectorAll(".wrap>.card").forEach(c=>c.classList.toggle("focused",c===card));
+  const d=card.querySelector("details");if(d)d.open=true;
+  if(id==="hmCard")hmRender();
+  if(id==="rbCard"&&!document.getElementById("rbGrid").children.length){rbBuildActionTabs();rbRender();}
+  window.scrollTo(0,0);
+  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(function(){});}catch(e){}
+}
+function focusOff(){
+  document.body.classList.remove("focusMode");
+  document.querySelectorAll(".wrap>.card.focused").forEach(c=>c.classList.remove("focused"));
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
+  newQuestion();
+}
+document.querySelectorAll(".secMode").forEach(b=>{b.onclick=function(){focusOn(b.dataset.sec);};});
+document.querySelectorAll(".secBack").forEach(b=>{b.onclick=focusOff;});
+(function(){const m={chart:"chartCard",progress:"hmCard",builder:"rbCard"};const q=location.search.match(/view=(chart|progress|builder)/);if(q)focusOn(m[q[1]]);})();
 /* ---- Language toggle ---- */
 function setLang(l){
   LANG=l;try{localStorage.setItem("spinT_lang",l);}catch(e){}
