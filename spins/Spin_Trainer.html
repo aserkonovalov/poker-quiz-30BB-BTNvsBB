@@ -129,18 +129,17 @@
       <div class="mini" id="viewMnemonic" style="margin-top:10px"></div>
     </details>
   </div>
-  <div class="secHead">Drills</div>
-
-  <div class="posbar" id="drillPosBar">
+  <div class="card" id="drillsCard">
+    <details open id="drillsDetails">
+      <summary>Drills</summary>
+  <div class="posbar" id="drillPosBar" style="margin-top:12px">
     <button class="postab active" data-pos="BTN">BTN</button>
     <button class="postab" data-pos="SB">SB</button>
     <button class="postab" data-pos="BB">BB</button>
-    <button class="postab" data-pos="SBL">SB limp</button>
-    <button class="postab" data-pos="BBL">BB MWP</button>
     <button class="postab" data-pos="MIX">Mix</button>
   </div>
 
-  <div class="card" id="trainerCard">
+  <div id="trainerCard">
     <div class="modeRow">
       <span class="lbl">Stack depth</span>
       <div class="tabs" id="depthTabs">
@@ -186,6 +185,8 @@
       <div class="matrix" id="matrix"></div>
       <div class="legend" id="mxLegend"></div>
     </div>
+  </div>
+    </details>
   </div>
 
 
@@ -355,7 +356,7 @@ function parseKey(k){const [pos,depth,hand]=k.split("|");return {pos,depth,hand}
 function isMastered(pos,d,h){const s=STATS[statKey(pos,d,h)];return s&&s.streak>=3;}
 
 function depthsInPlay(){return depthMode==="mix"?["25","15","10"]:[depthMode];}
-function positionsInPlay(){return posMode==="MIX"?["BTN","SB","BB","SBL","BBL"]:[posMode];}
+function positionsInPlay(){return posMode==="MIX"?["BTN","SB","BB","SBL","BBL"]:(posMode==="SB"?["SB","SBL"]:(posMode==="BB"?["BB","BBL"]:[posMode]));}
 function isMixed(pos,d,h){
   const dd=getRangeData(pos,d);if(!dd||!dd[h])return false;
   return Math.max(...Object.values(dd[h].p))<MIX_HI;
