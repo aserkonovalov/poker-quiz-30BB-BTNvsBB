@@ -4,8 +4,8 @@
 Usage:  python3 tests/run_trainer_tests.py            (from the repo folder)
         CHROME="/path/to/chrome" python3 tests/run_trainer_tests.py
 
-What it checks, for 6 screens (Spin quick start, MTT quick start, Spin quiz, MTT quiz, Mix quiz,
-Mix quick start), in English and in French, on a phone (390x844), a small phone (360x640),
+What it checks, for 7 screens (Spin quick start, MTT quick start, Spin quiz, MTT quiz, Mix quiz,
+Mix quick start, Post flop quick start), in English and in French, on a phone (390x844), a small phone (360x640),
 a phone held sideways (844x390) and a laptop window (1280x720), before and after answering:
   - the page script raises no error
   - the table is on screen, wide enough, and not hidden behind the answer buttons
@@ -20,7 +20,7 @@ import json, os, re, subprocess, sys, tempfile, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "spins" / "Spin_Trainer.html"
 CHROME = os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-MODES = ["goQuick", "goMttQuick", "goSpinQuiz", "goMttQuiz", "goMixQuiz", "goMixQuick"]
+MODES = ["goQuick", "goMttQuick", "goSpinQuiz", "goMttQuiz", "goMixQuiz", "goMixQuick", "goPfQuick"]
 VIEWPORTS = [("phone", 390, 844), ("small", 360, 640), ("land", 844, 390), ("laptop", 1280, 720)]
 
 PROBE = r"""<script>(function(){
@@ -29,7 +29,7 @@ window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(
 function vis(e){return e.offsetParent!==null&&e.getBoundingClientRect().width>0;}
 function m(tag){
   var pt=[].slice.call(document.querySelectorAll(".pt")).filter(vis)[0];
-  var dock=[].slice.call(document.querySelectorAll("#actionDock,#mttDock,#mttqDock")).filter(vis)[0];
+  var dock=[].slice.call(document.querySelectorAll("#actionDock,#mttDock,#mttqDock,#pfDock")).filter(vis)[0];
   var abs=[].slice.call(document.querySelectorAll(".ab")).filter(vis);
   var r=pt?pt.getBoundingClientRect():null,d=dock?dock.getBoundingClientRect():null;
   var cw=document.documentElement.clientWidth,vh=window.innerHeight;
