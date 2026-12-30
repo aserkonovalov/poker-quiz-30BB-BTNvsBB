@@ -20,7 +20,7 @@ import json, os, re, subprocess, sys, tempfile, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "spins" / "Spin_Trainer.html"
 CHROME = os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-MODES = ["goQuick", "goMttQuick", "goSpinQuiz", "goMttQuiz", "goMixQuiz", "goMixQuick", "goPfQuick", "goPfQuiz"]
+MODES = ["goQuick", "goMttQuick", "goSpinQuiz", "goMttQuiz", "goMixQuiz", "goMixQuick", "goPfQuick", "goPfQuiz", "goQS", "goSpinSecQuick", "goMttSecQuick", "goPfSecQuick"]
 VIEWPORTS = [("phone", 390, 844), ("small", 360, 640), ("land", 844, 390), ("laptop", 1280, 720)]
 
 PROBE = r"""<script>(function(){
@@ -139,7 +139,7 @@ def check(name, mode, lang, vp, d, fails):
             fails.append(f"{t}: answer buttons only {st['minBtn']} px high")
         if st["clipped"]:
             fails.append(f"{t}: text clipped in {st['clipped']} answer button(s)")
-    if len(d["res"]) == 2 and d["res"][1]["daily"] < 1 and mode != "goMixQuick":
+    if len(d["res"]) == 2 and d["res"][1]["daily"] < 1 and mode not in ("goMixQuick", "goQS", "goSpinSecQuick", "goMttSecQuick", "goPfSecQuick"):
         fails.append(f"{tag}: the daily counter did not move ({d['res'][1]['daily']})")
 
 
